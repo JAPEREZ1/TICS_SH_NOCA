@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitFlow: qué es, cómo, cuándo y dónde usarlo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF1F4;--paper:#FFFFFF;--ink:#1E2A38;--soft:#55657A;--line:#D3DAE2;
+--main:#2B4C9B;--dev:#138A82;--feat:#C9861A;--rel:#3F8F3A;--hot:#C23B3B;--code:#E6EBF1}
+@media (prefers-color-scheme:dark){:root{--bg:#151C25;--paper:#1C2531;--ink:#E4EAF1;--soft:#9AA8B8;--line:#2E3A49;--main:#7C9CF0;--dev:#45C2B8;--feat:#E8AE4C;--rel:#74C46C;--hot:#EE7373;--code:#243040}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 "IBM Plex Sans",system-ui,"Segoe UI",sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(2.2rem,7vw,3.4rem);line-height:1.05;margin:0 0 .75rem}
+h2{font-size:1.6rem;margin:3rem 0 .75rem;padding-left:.75rem;border-left:5px solid var(--dev)}
+h3{font-size:1.15rem;margin:1.75rem 0 .4rem}
+.lead{font-size:1.2rem;color:var(--soft);margin:0 0 1.5rem}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow-x:auto}
+.diagram svg{display:block;min-width:600px;width:100%;height:auto}
+code,pre{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.92em}
+code{background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0}
+.c{color:var(--soft)}
+.ramas{display:grid;gap:.6rem;padding:0;list-style:none}
+.ramas li{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--k);border-radius:6px;padding:.75rem 1rem}
+.ramas b{color:var(--k)}
+.pasos{counter-reset:p;padding:0;list-style:none}
+.pasos>li{counter-increment:p;position:relative;padding-left:2.6rem;margin-bottom:1.25rem}
+.pasos>li::before{content:counter(p);position:absolute;left:0;top:.1rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--k);color:var(--paper);font-weight:700;display:grid;place-items:center}
+.cols{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.cols>div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.25rem 1.1rem 1rem}
+.si h3{color:var(--rel)}.no h3{color:var(--hot)}
+.nota{border:1px dashed var(--soft);border-radius:8px;padding:.75rem 1rem;color:var(--soft)}
+.juego{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.5rem 1.2rem 1.2rem;margin:1rem 0}
+.marcador{position:sticky;top:0;z-index:5;background:var(--bg);padding:.6rem 0;font-weight:700;font-size:1.1rem;border-bottom:2px solid var(--dev)}
+.btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+button{font:inherit;font-size:.95rem;padding:.5rem .9rem;border-radius:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--dev)}
+button:focus-visible{outline:3px solid var(--dev);outline-offset:2px}
+button:disabled{cursor:default;opacity:.85}
+button.ok{border-color:var(--rel);background:color-mix(in srgb,var(--rel) 18%,var(--paper))}
+button.mal{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 18%,var(--paper))}
+button.cmd{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.85rem}
+button.prim{background:var(--dev);border-color:var(--dev);color:var(--paper);font-weight:600}
+.fb{min-height:1.5rem;font-weight:600}
+.fb.ok{color:var(--rel)}.fb.mal{color:var(--hot)}
+.orden{min-height:3rem;background:var(--code);border-radius:8px;padding:.5rem;display:flex;flex-direction:column;gap:.3rem}
+.orden span{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.85rem}
+.vf{border-top:1px solid var(--line);padding:.6rem 0}
+.vf .btns{margin:.4rem 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>GitFlow</h1>
+<p class="lead">Una forma ordenada de usar ramas en Git para que un equipo pueda desarrollar, probar y publicar versiones sin pisarse.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, sans-serif" font-size="13">
+<g stroke-width="4" fill="none" stroke-linecap="round">
+<line x1="90" y1="40" x2="620" y2="40" stroke="var(--main)"/>
+<line x1="90" y1="145" x2="620" y2="145" stroke="var(--dev)"/>
+<path d="M150 145 C170 145 170 215 190 215 L300 215 C320 215 320 145 340 145" stroke="var(--feat)"/>
+<path d="M380 145 C400 145 400 95 420 95 L470 95 C490 95 490 40 510 40" stroke="var(--rel)"/>
+<path d="M470 95 L470 145" stroke="var(--rel)" stroke-dasharray="4 5"/>
+<path d="M530 40 C545 40 545 70 560 70 L580 70 C595 70 595 40 600 40" stroke="var(--hot)"/>
+<path d="M580 70 C590 100 595 145 605 145" stroke="var(--hot)" stroke-dasharray="4 5"/>
+</g>
+<g fill="var(--paper)" stroke-width="3">
+<circle cx="110" cy="40" r="7" stroke="var(--main)"/><circle cx="510" cy="40" r="7" stroke="var(--main)"/><circle cx="600" cy="40" r="7" stroke="var(--main)"/>
+<circle cx="110" cy="145" r="7" stroke="var(--dev)"/><circle cx="340" cy="145" r="7" stroke="var(--dev)"/>
+<circle cx="230" cy="215" r="7" stroke="var(--feat)"/><circle cx="270" cy="215" r="7" stroke="var(--feat)"/>
+<circle cx="440" cy="95" r="7" stroke="var(--rel)"/><circle cx="560" cy="70" r="7" stroke="var(--hot)"/>
+</g>
+<g font-weight="600">
+<text x="10" y="45" fill="var(--main)">main</text>
+<text x="10" y="150" fill="var(--dev)">develop</text>
+<text x="10" y="220" fill="var(--feat)">feature/*</text>
+<text x="395" y="85" fill="var(--rel)">release/1.1</text>
+<text x="545" y="92" fill="var(--hot)">hotfix</text>
+<text x="96" y="25" fill="var(--soft)">v1.0</text>
+<text x="495" y="25" fill="var(--soft)">v1.1</text>
+<text x="588" y="25" fill="var(--soft)">v1.1.1</text>
+</g>
+</svg>
+</div>
+
+<h2>Qué es</h2>
+<p>GitFlow es un <strong>modelo de ramificación</strong> propuesto por Vincent Driessen en 2010. No es un programa ni un comando nuevo: es un conjunto de reglas sobre qué ramas crear, de dónde salen y a dónde se unen. Existe también la extensión <code>git flow</code>, que automatiza esas reglas, pero todo se puede hacer con comandos normales de Git.</p>
+<p>La idea central es separar <strong>el código que está en producción</strong> del <strong>código en el que se está trabajando</strong>.</p>
+
+<h2>Las cinco ramas</h2>
+<ul class="ramas">
+<li style="--k:var(--main)"><b>main</b> (o master). Solo contiene versiones publicadas y estables. Cada commit aquí lleva una etiqueta como <code>v1.0</code>. Nadie programa directamente en ella.</li>
+<li style="--k:var(--dev)"><b>develop</b>. La rama de integración: aquí se juntan todas las funcionalidades terminadas. Es la versión “próxima”.</li>
+<li style="--k:var(--feat)"><b>feature/*</b>. Una rama por funcionalidad, por ejemplo <code>feature/login</code>. Sale de develop y vuelve a develop.</li>
+<li style="--k:var(--rel)"><b>release/*</b>. Se crea cuando develop ya tiene lo necesario para una versión. Solo se corrigen errores y se ajustan detalles. Se une a main y a develop.</li>
+<li style="--k:var(--hot)"><b>hotfix/*</b>. Arreglo urgente de algo roto en producción. Sale de main y vuelve a main y a develop.</li>
+</ul>
+
+<h2>Cómo usarlo, paso a paso</h2>
+<ol class="pasos">
+<li style="--k:var(--dev)"><h3>Preparar develop</h3>
+<pre><code>git checkout -b develop main
+git push -u origin develop</code></pre></li>
+<li style="--k:var(--feat)"><h3>Crear una funcionalidad</h3>
+<pre><code>git checkout develop
+git checkout -b feature/login
+<span class="c"># programas y haces commits...</span>
+git add .
+git commit -m "Agrega formulario de login"</code></pre></li>
+<li style="--k:var(--feat)"><h3>Terminar la funcionalidad</h3>
+<pre><code>git checkout develop
+git merge --no-ff feature/login
+git branch -d feature/login</code></pre>
+<p><code>--no-ff</code> conserva un commit de unión, así en el historial se ve que esos cambios eran una funcionalidad.</p></li>
+<li style="--k:var(--rel)"><h3>Preparar una versión</h3>
+<pre><code>git checkout -b release/1.1 develop
+<span class="c"># solo correcciones y número de versión</span>
+git checkout main
+git merge --no-ff release/1.1
+git tag -a v1.1 -m "Versión 1.1"
+git checkout develop
+git merge --no-ff release/1.1
+git branch -d release/1.1</code></pre></li>
+<li style="--k:var(--hot)"><h3>Corregir un error en producción</h3>
+<pre><code>git checkout -b hotfix/1.1.1 main
+git commit -am "Corrige cálculo del total"
+git checkout main
+git merge --no-ff hotfix/1.1.1
+git tag -a v1.1.1 -m "Hotfix 1.1.1"
+git checkout develop
+git merge --no-ff hotfix/1.1.1
+git branch -d hotfix/1.1.1</code></pre></li>
+</ol>
+
+<h3>El mismo flujo con la extensión git-flow</h3>
+<pre><code>git flow init
+git flow feature start login
+git flow feature finish login
+git flow release start 1.1
+git flow release finish 1.1
+git flow hotfix start 1.1.1
+git flow hotfix finish 1.1.1</code></pre>
+<p class="nota">La extensión viene incluida en Git para Windows. En Linux se instala como <code>git-flow</code> desde el gestor de paquetes.</p>
+
+<h2>Cuándo usarlo</h2>
+<div class="cols">
+<div class="si"><h3>Conviene si…</h3>
+<ul><li>Publicas versiones numeradas (1.0, 1.1, 2.0).</li>
+<li>Necesitas mantener una versión estable mientras desarrollas la siguiente.</li>
+<li>Hay una etapa de pruebas antes de cada entrega.</li>
+<li>Trabajan varias personas en funcionalidades distintas a la vez.</li></ul></div>
+<div class="no"><h3>No conviene si…</h3>
+<ul><li>Despliegas a producción varias veces al día (mejor GitHub Flow o trunk-based).</li>
+<li>Es un proyecto pequeño o de una sola persona: tantas ramas solo estorban.</li>
+<li>No hay versiones, solo una web que siempre está en la última versión.</li></ul></div>
+</div>
+
+<h2>Dónde se usa</h2>
+<p>Aparece en aplicaciones móviles y de escritorio que salen por versiones, en bibliotecas y paquetes que otros instalan, en software para clientes con entregas programadas y en proyectos académicos en equipo, donde ayuda a que cada integrante trabaje en su <code>feature/*</code> sin romper el trabajo de los demás.</p>
+<p>Funciona igual en GitHub, GitLab o Bitbucket. En esas plataformas, en lugar de unir con <code>git merge</code> en tu computadora, lo normal es abrir un <em>pull request</em> de <code>feature/login</code> hacia <code>develop</code> para que otro compañero lo revise.</p>
+
+<h2>Resumen para recordar</h2>
+<p>Se trabaja en <strong>feature</strong>, se integra en <strong>develop</strong>, se prepara en <strong>release</strong>, se publica en <strong>main</strong> y se repara con <strong>hotfix</strong>. Todo lo que entra a main también regresa a develop.</p>
+
+<h2>Evaluación: pon a prueba lo aprendido</h2>
+<p>Tres juegos, 15 puntos en total. Tu puntaje se suma solo mientras juegas.</p>
+<div class="marcador">Puntaje: <span id="pts">0</span> / 15</div>
+
+<div class="juego">
+<h3>Juego 1: ¿Qué rama uso?</h3>
+<p>Lee la situación y elige la rama correcta. Un punto por acierto.</p>
+<p id="j1q" style="font-weight:600"></p>
+<div class="btns" id="j1b"></div>
+<p class="fb" id="j1f" aria-live="polite"></p>
+<button class="prim" id="j1n" hidden>Siguiente situación</button>
+</div>
+
+<div class="juego">
+<h3>Juego 2: Ordena los comandos</h3>
+<p>La app en producción tiene un error. Toca los comandos en el orden correcto para aplicar el <strong>hotfix 2.0.1</strong>. Vale 5 puntos.</p>
+<div class="btns" id="j2b"></div>
+<p style="margin:.5rem 0 .25rem;font-weight:600">Tu orden:</p>
+<div class="orden" id="j2o"></div>
+<div class="btns"><button class="prim" id="j2c">Comprobar orden</button><button id="j2r">Empezar de nuevo</button></div>
+<p class="fb" id="j2f" aria-live="polite"></p>
+</div>
+
+<div class="juego">
+<h3>Juego 3: Verdadero o falso</h3>
+<p>Un punto por cada respuesta correcta.</p>
+<div id="j3"></div>
+</div>
+
+<div class="juego" id="final" hidden>
+<h3>Tu resultado</h3>
+<p id="finalTxt" style="font-size:1.15rem"></p>
+<button class="prim" id="reiniciar">Jugar otra vez</button>
+</div>
+</main>
+
+<script>
+const pts={j1:0,j2:0,j3:0},hecho={j1:false,j2:false,j3:false};
+function actualizar(){
+  const s=pts.j1+pts.j2+pts.j3;
+  document.getElementById('pts').textContent=s;
+  if(hecho.j1&&hecho.j2&&hecho.j3){
+    document.getElementById('final').hidden=false;
+    const m=s>=13?'¡Excelente! Dominas GitFlow.':s>=9?'Bien. Repasa las ramas release y hotfix.':'Vuelve a leer la guía y juega otra vez.';
+    document.getElementById('finalTxt').textContent='Obtuviste '+s+' de 15. '+m;
+  }
+}
+const mezclar=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+/* Juego 1: ¿Qué rama uso? */
+const ramas=['main','develop','feature','release','hotfix'];
