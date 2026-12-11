@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Git Flow Quest</title>
+<style>
+:root{--bg:#f4f4ef;--card:#fff;--tx:#1d1d1b;--mut:#66665f;--bd:#deddd4;--ac:#2f6fed;--ok:#1f8a4c;--ko:#c0392b;--code:#eeede6}
+@media (prefers-color-scheme:dark){:root{--bg:#12131a;--card:#1c1e27;--tx:#ececea;--mut:#a0a0a8;--bd:#2f313a;--ac:#6b9bff;--ok:#4cc27d;--ko:#ef6f62;--code:#262932}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:900px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:1.4rem;margin:0}
+.hud{display:flex;gap:14px;align-items:center;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:10px;background:var(--code);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .5s}
+.gwrap{display:flex}
+.labs{position:relative;width:78px;height:270px;flex:none;font:12px ui-monospace,Menlo,monospace}
+.labs b{position:absolute;left:0;transform:translateY(-50%)}
+.gs{overflow-x:auto;flex:1}
+svg{display:block;height:270px}
+.gl{stroke:var(--bd);stroke-width:1;stroke-dasharray:4 4}
+.ed{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s forwards}
+.nd{transform-box:fill-box;transform-origin:center;animation:pop .45s .35s backwards cubic-bezier(.3,1.8,.5,1);stroke:var(--card);stroke-width:2}
+.tg{font:700 12px system-ui;animation:pop .5s .3s backwards;transform-box:fill-box;transform-origin:center}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.cmd{font:13px ui-monospace,Menlo,monospace;text-align:left;background:var(--code);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;cursor:pointer;transition:transform .15s,border-color .15s}
+.cmd:hover{transform:translateY(-2px);border-color:var(--ac)}
+.cmd:active{transform:scale(.97)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}
+.btn.g{background:var(--code);color:var(--tx);border:1px solid var(--bd);padding:6px 12px;font-size:14px}
+#say{min-height:48px;padding:10px 12px;border-radius:10px;background:var(--code);animation:fade .3s}
+.shake{animation:shake .4s}
+.hearts{font-size:1.2rem;letter-spacing:2px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#ov.show{display:flex}
+#ov .box{background:var(--card);border-radius:18px;padding:26px;max-width:420px;text-align:center;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.stars span{display:inline-block;animation:pop .6s backwards}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:30;animation:fall linear forwards;pointer-events:none}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>🌿 Git Flow Quest</h1>
+<div class="hud"><span id="xp">⭐ 0 XP</span><span class="hearts" id="hp"></span><button class="btn g" id="snd">🔊</button></div></div>
+
+<div class="card"><div class="mut" id="lt"></div><div style="font-size:1.1rem;font-weight:600" id="ls"></div>
+<div class="bar"><i id="pb"></i></div><div class="mut" id="pt" style="margin-top:4px"></div></div>
+
+<div class="card gwrap"><div class="labs" id="labs"></div><div class="gs" id="gs"><svg id="svg"></svg></div></div>
+
+<div id="say">Elige el comando correcto en cada paso y mira cómo crece el grafo.</div>
+<p><button class="btn g" id="hint">💡 Pista (-20 XP)</button></p>
+<div class="pal" id="pal"></div>
+</main>
+<div id="ov"><div class="box" id="box"></div></div>
+<script>
+var NS="http://www.w3.org/2000/svg",$=function(i){return document.getElementById(i)};
+var L={main:{y:40,c:"#c0392b"},develop:{y:100,c:"#2f6fed"},feature:{y:160,c:"#1f8a4c"},release:{y:205,c:"#e08a00"},hotfix:{y:250,c:"#8e44ad"}};
+var A={
+bf:{l:"git checkout -b feature/login develop",a:{k:"branch",lane:"feature",from:"develop"}},
+bfw:{l:"git checkout -b feature/login main",w:"Las features nacen de develop, no de main."},
+cf:{l:"git commit   # en feature/login",a:{k:"commit",lane:"feature"}},
+mfd:{l:"git merge --no-ff feature/login   # → develop",a:{k:"merge",from:"feature",to:"develop"}},
+mfm:{l:"git merge feature/login   # → main",w:"main solo recibe release y hotfix. La feature va a develop."},
+cm:{l:"git commit   # directo en main",w:"Nunca se hace commit directo en main."},
+br:{l:"git checkout -b release/1.0 develop",a:{k:"branch",lane:"release",from:"develop"}},
+cr:{l:"git commit -m \"ajustes de versión\"   # en release",a:{k:"commit",lane:"release"}},
+mrm:{l:"git merge --no-ff release/1.0   # → main",a:{k:"merge",from:"release",to:"main"}},
+tm:{l:"git tag -a v1.0   # en main",a:{k:"tag",lane:"main",t:"v1.0"}},
+mrd:{l:"git merge --no-ff release/1.0   # → develop",a:{k:"merge",from:"release",to:"develop"}},
+mdm:{l:"git merge develop   # → main, sin release",w:"Saltarte la rama release elimina la fase de pruebas y estabilización."},
+bh:{l:"git checkout -b hotfix/1.0.1 main",a:{k:"branch",lane:"hotfix",from:"main"}},
+bhw:{l:"git checkout -b hotfix/1.0.1 develop",w:"Un hotfix repara producción: debe nacer de main, que es lo desplegado."},
+ch:{l:"git commit -m \"fix crítico\"   # en hotfix",a:{k:"commit",lane:"hotfix"}},
+mhm:{l:"git merge --no-ff hotfix/1.0.1   # → main",a:{k:"merge",from:"hotfix",to:"main"}},
+th:{l:"git tag -a v1.0.1   # en main",a:{k:"tag",lane:"main",t:"v1.0.1"}},
+mhd:{l:"git merge --no-ff hotfix/1.0.1   # → develop",a:{k:"merge",from:"hotfix",to:"develop"}},
+del:{l:"git branch -D hotfix/1.0.1   # sin fusionar",w:"Perderías el arreglo. Hay que fusionarlo en main y develop."}
+};
+var LV=[
+{t:"Nivel 1 · Feature",s:"Crea la función “login”: dos commits y llévala a integración.",steps:["bf","cf","cf","mfd"],pal:["bf","bfw","cf","mfd","mfm","cm"]},
+{t:"Nivel 2 · Release",s:"develop está listo para la versión 1.0. Prepárala, publícala y etiquétala.",steps:["br","cr","mrm","tm","mrd"],pal:["br","cr","mrm","tm","mrd","mdm","cm"]},
+{t:"Nivel 3 · Hotfix",s:"¡Alerta! Producción v1.0 falla. Arréglalo y no pierdas el arreglo.",steps:["bh","ch","mhm","th","mhd"],pal:["bh","bhw","ch","mhm","th","mhd","del"]},
+{t:"Jefe final · Ciclo completo",s:"Una feature, un release y un hotfix. Todo en el orden correcto.",steps:["bf","cf","mfd","br","mrm","tm","mrd","bh","ch","mhm","th","mhd"],pal:["bf","bfw","cf","mfd","mfm","br","cr","mrm","tm","mrd","mdm","bh","bhw","ch","mhm","th","mhd","del","cm"]}
+];
+var OK={branch:"🌱 Rama creada",commit:"💾 Commit registrado",merge:"🔀 Fusión completada",tag:"🏷️ Versión etiquetada"};
+var HT={branch:"crear una rama en",commit:"hacer un commit en",merge:"fusionar",tag:"etiquetar la versión en"};
+var svg=$("svg"),S,lv=0,st=0,lives=3,mist=0,xp=0,base=0,stars=0,snd=true,busy=false;
+
+Object.keys(L).forEach(function(k){var b=document.createElement("b");b.textContent=k;b.style.top=L[k].y+"px";b.style.color=L[k].c;$("labs").appendChild(b)});
+function el(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);svg.appendChild(e);return e}
+function beep(f){if(!snd)return;try{var c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type="triangle";g.gain.value=.06;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.stop(c.currentTime+.25)}catch(e){}}
+function add(lane,ps,big){
+ var x=70+S.n++*46,y=L[lane].y;
+ ps.forEach(function(p){var d=p.y==y?"M"+p.x+" "+p.y+"L"+x+" "+y:"M"+p.x+" "+p.y+"C"+(p.x+26)+" "+p.y+" "+(x-26)+" "+y+" "+x+" "+y;
+  el("path",{d:d,pathLength:1,class:"ed",stroke:L[ps.length>1&&p.lane!=lane?p.lane:lane].c})});
+ el("circle",{cx:x,cy:y,r:big?10:7,fill:L[lane].c,class:"nd"});
+ svg.setAttribute("width",Math.max(x+90,$("gs").clientWidth));$("gs").scrollLeft=1e5;
+ return{x:x,y:y,lane:lane};
+}
+function reset(){
+ svg.innerHTML="";svg.setAttribute("width",$("gs").clientWidth);S={n:0,last:{}};
+ for(var k in L)el("line",{x1:0,x2:"100%",y1:L[k].y,y2:L[k].y,class:"gl"});
+ S.last.main=add("main",[]);S.last.develop=add("develop",[S.last.main]);
+}
+function act(a){
+ if(a.k=="branch")S.last[a.lane]=add(a.lane,[S.last[a.from]]);
+ else if(a.k=="commit")S.last[a.lane]=add(a.lane,[S.last[a.lane]]);
+ else if(a.k=="merge")S.last[a.to]=add(a.to,[S.last[a.to],S.last[a.from]],1);
+ else{var n=S.last[a.lane],t=el("text",{x:n.x-14,y:n.y-14,fill:L[a.lane].c,class:"tg"});t.textContent="🏷 "+a.t}
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function say(t){var s=$("say");s.innerHTML=t;s.style.animation="none";void s.offsetWidth;s.style.animation=""}
+function upd(){
+ var d=LV[lv];$("xp").textContent="⭐ "+xp+" XP";
+ $("hp").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ $("pb").style.width=(st/d.steps.length*100)+"%";$("pt").textContent="Paso "+Math.min(st+1,d.steps.length)+" de "+d.steps.length;
+}
+function load(){
+ var d=LV[lv];base=xp;st=0;lives=3;mist=0;busy=false;reset();
+ $("lt").textContent=d.t+" ("+(lv+1)+"/"+LV.length+")";$("ls").textContent=d.s;
+ var p=$("pal");p.innerHTML="";
+ shuffle(d.pal.slice()).forEach(function(k){var b=document.createElement("button");b.className="cmd";b.textContent=A[k].l;b.onclick=function(){go(k,b)};p.appendChild(b)});
+ say("Empieza la misión. ¿Cuál es el primer paso?");upd();
+}
+function go(k,b){
+ if(busy)return;var d=LV[lv],a=A[k];
+ if(k===d.steps[st]){
+  act(a.a);st++;xp+=100;beep(520+st*40);say(OK[a.a.k]+" · +100 XP");upd();
+  if(st==d.steps.length){busy=true;setTimeout(win,900)}
+ }else{
+  mist++;lives--;beep(160);b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+  say("❌ "+(a.w||"Buena acción, pero todavía no toca: revisa el orden del flujo.")+" Pierdes una vida.");upd();
+  if(lives<=0){busy=true;setTimeout(lose,900)}
+ }
+}
+$("hint").onclick=function(){
+ if(busy)return;var a=A[LV[lv].steps[st]].a;xp=Math.max(0,xp-20);upd();
+ say("💡 Ahora toca "+HT[a.k]+" <b>"+(a.k=="merge"?a.from+" → "+a.to:a.lane)+"</b>.");
+};
+$("snd").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇"};
+function show(h){$("box").innerHTML=h;$("ov").className="show"}
+function hide(){$("ov").className=""}
+function win(){
+ var n=mist==0?3:mist==1?2:1;stars+=n;beep(880);confetti();
+ var s="";for(var i=0;i<3;i++)s+='<span style="animation-delay:'+(.3+i*.25)+'s">'+(i<n?"⭐":"☆")+"</span>";
+ var last=lv==LV.length-1;
+ show("<h2>"+(last?"🏆 ¡Misión cumplida!":"¡Nivel superado!")+'</h2><div class="stars">'+s+"</div><p>Errores: "+mist+" · XP: "+xp+"</p>"+(last?"<p><b>"+rank()+"</b><br>Estrellas totales: "+stars+" de "+LV.length*3+"</p>":"")+'<button class="btn" id="nx">'+(last?"Jugar de nuevo":"Siguiente nivel")+"</button>");
+ $("nx").onclick=function(){hide();if(last){lv=0;xp=0;stars=0}else lv++;load()};
+}
+function rank(){var r=stars/(LV.length*3);return r>.9?"🏆 Maestro del Flow":r>.65?"🚀 Dev con buen flujo":r>.4?"🌱 Aprendiz de ramas":"📚 Repasa y reintenta"}
+function lose(){
+ show("<h2>💔 Sin vidas</h2><p>Revisa el orden del flujo: cada rama nace de un lugar y se fusiona en otro.</p><button class='btn' id='rt'>Reintentar nivel</button>");
+ $("rt").onclick=function(){hide();xp=base;load()};
+}
+function confetti(){
+ var c=["#c0392b","#2f6fed","#1f8a4c","#e08a00","#8e44ad"];
+ for(var i=0;i<60;i++){var e=document.createElement("i");e.className="cf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%5];e.style.animationDuration=(2+Math.random()*2)+"s";e.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(e);setTimeout(function(x){x.remove()},4500,e)}
+}
+load();
+</script>
+</body>
+</html>
