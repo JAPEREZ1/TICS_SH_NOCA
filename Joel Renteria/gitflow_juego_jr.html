@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GitFlow: aprende y juega</title>
+<meta name="claude:search" content="Guía en español para aprender GitFlow leyendo: qué es, dónde, cómo y cuándo usarlo, con comandos y ramas. Incluye un juego interactivo de misiones con vidas y puntos para evaluar lo aprendido, parecido a un quiz de Git.">
+<style>
+:root{--bg:#f3f6f4;--sf:#fff;--tx:#17211c;--mu:#5b6b63;--bd:#d3ddd7;--main:#c0392b;--dev:#1f6fb2;--feat:#2e8b57;--rel:#b9770e;--hot:#8e44ad;--code:#12201a;--codetx:#d8f3e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--sf:#18221d;--tx:#e6efe9;--mu:#9bb0a5;--bd:#2c3b33;--code:#0a100d}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.65 Georgia,"Times New Roman",serif}
+h1,h2,h3,button,nav,.mono,.tag{font-family:"Trebuchet MS",Verdana,sans-serif}
+code,pre{font-family:Consolas,Menlo,monospace}
+header{padding:48px 20px 28px;max-width:760px;margin:auto}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0 0 12px}
+header p{color:var(--mu);margin:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;gap:6px;overflow-x:auto;padding:10px 16px;justify-content:center}
+nav a{color:var(--tx);text-decoration:none;padding:6px 14px;border:1px solid var(--bd);border-radius:20px;white-space:nowrap;font-size:.9rem;background:var(--sf)}
+nav a:hover,nav a:focus-visible{border-color:var(--feat);outline:none}
+main{max-width:760px;margin:auto;padding:0 20px 60px}
+section{padding-top:36px}
+h2{font-size:1.7rem;margin:0 0 10px}
+h3{font-size:1.1rem;margin:22px 0 6px}
+.tag{display:inline-block;font-size:.8rem;font-weight:bold;color:#fff;padding:2px 10px;border-radius:12px;margin-right:6px}
+.t-main{background:var(--main)}.t-dev{background:var(--dev)}.t-feat{background:var(--feat)}.t-rel{background:var(--rel)}.t-hot{background:var(--hot)}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:14px 0}
+.ok{border-left:5px solid var(--feat)}.no{border-left:5px solid var(--main)}
+pre{background:var(--code);color:var(--codetx);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:.88rem;line-height:1.5;margin:10px 0}
+code{background:var(--sf);border:1px solid var(--bd);padding:1px 5px;border-radius:4px;font-size:.88em}
+pre code{background:none;border:0;padding:0}
+.scroll{overflow-x:auto}
+svg{max-width:100%;height:auto}
+svg text{font-family:"Trebuchet MS",Verdana,sans-serif;font-size:13px;fill:var(--tx)}
+ul{padding-left:22px}li{margin:4px 0}
+/* juego */
+#game{background:var(--sf);border:2px solid var(--feat);border-radius:14px;padding:20px;margin-top:14px}
+.hud{display:flex;justify-content:space-between;gap:10px;font-family:"Trebuchet MS",Verdana,sans-serif;font-weight:bold;flex-wrap:wrap;margin-bottom:10px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--feat);width:0;transition:width .3s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:1rem;cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--dev);outline:none}
+.opt.good{border-color:var(--feat);background:color-mix(in srgb,var(--feat) 20%,var(--bg))}
+.opt.bad{border-color:var(--main);background:color-mix(in srgb,var(--main) 18%,var(--bg))}
+.btn{padding:11px 22px;border:0;border-radius:10px;background:var(--feat);color:#fff;font-size:1rem;font-weight:bold;cursor:pointer;margin-top:10px}
+.btn:focus-visible{outline:3px solid var(--dev)}
+#fb{margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--bg);display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{padding:9px 12px;border:2px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);cursor:pointer;font-size:.92rem}
+.chip.used{opacity:.35}
+ol.slots{padding-left:24px}ol.slots li{min-height:34px;border-bottom:1px dashed var(--bd);font-family:Consolas,Menlo,monospace;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>GitFlow: léelo, entiéndelo, juégalo</h1>
+<p>Primero lee las cuatro secciones. Después demuestra lo aprendido en el juego del final: 3 vidas, 9 misiones y un reto de ordenar pasos.</p>
+</header>
+<nav><a href="#que">¿Qué es?</a><a href="#donde">¿Dónde usarlo?</a><a href="#como">¿Cómo usarlo?</a><a href="#cuando">¿Cuándo usarlo?</a><a href="#juego">Juego</a></nav>
+<main>
+
+<section id="que">
+<h2>1. ¿Qué es GitFlow?</h2>
+<p>GitFlow es una <b>estrategia de ramas</b> para Git: un conjunto de reglas que dice qué ramas existen, para qué sirve cada una y cómo se fusionan. Lo propuso Vincent Driessen en 2010. No es una herramienta nueva ni un comando de Git: es un acuerdo de equipo.</p>
+<p>La idea central: separar el código que <b>ya está en producción</b> del código que <b>aún se está desarrollando</b>. Para eso usa dos ramas permanentes y tres tipos de ramas temporales.</p>
+<div class="box"><span class="tag t-main">main</span> Permanente. Solo contiene versiones publicadas. Cada commit aquí lleva una etiqueta de versión (v1.0.0, v1.1.0…).</div>
+<div class="box"><span class="tag t-dev">develop</span> Permanente. Es la rama de integración: aquí se junta todo lo nuevo antes de lanzarlo.</div>
+<div class="box"><span class="tag t-feat">feature/*</span> Temporal. Nace de <code>develop</code> y vuelve a <code>develop</code>. Una por cada funcionalidad nueva.<br>
+<span class="tag t-rel">release/*</span> Temporal. Nace de <code>develop</code> y termina en <code>main</code> y en <code>develop</code>. Prepara una versión: pruebas finales y arreglos menores.<br>
+<span class="tag t-hot">hotfix/*</span> Temporal. Nace de <code>main</code> y termina en <code>main</code> y en <code>develop</code>. Corrige un error urgente en producción.</div>
+<h3>El mapa completo</h3>
+<div class="scroll">
+<svg viewBox="0 0 700 250" width="700" role="img" aria-label="Diagrama de ramas de GitFlow">
+<g stroke-width="3" fill="none">
+<line x1="30" y1="30" x2="670" y2="30" stroke="#c0392b"/>
+<line x1="30" y1="110" x2="670" y2="110" stroke="#1f6fb2"/>
+<path d="M130 110 L170 160 L290 160 L330 110" stroke="#2e8b57"/>
+<path d="M380 110 L410 70 L500 70 L530 30" stroke="#b9770e"/>
+<path d="M500 70 L530 110" stroke="#b9770e"/>
+<path d="M590 30 L610 70 L640 70 L650 30" stroke="#8e44ad"/>
+<path d="M640 70 L660 110" stroke="#8e44ad" stroke-dasharray="4 3"/>
+</g>
+<g fill="#c0392b"><circle cx="40" cy="30" r="6"/><circle cx="530" cy="30" r="6"/><circle cx="650" cy="30" r="6"/></g>
+<g fill="#1f6fb2"><circle cx="40" cy="110" r="6"/><circle cx="130" cy="110" r="6"/><circle cx="330" cy="110" r="6"/><circle cx="380" cy="110" r="6"/><circle cx="530" cy="110" r="6"/></g>
+<text x="40" y="18" style="fill:#c0392b;font-weight:bold">main</text>
+<text x="40" y="132" style="fill:#1f6fb2;font-weight:bold">develop</text>
+<text x="190" y="185" style="fill:#2e8b57;font-weight:bold">feature/login</text>
+<text x="400" y="62" style="fill:#b9770e;font-weight:bold">release/1.0</text>
+<text x="548" y="62" style="fill:#8e44ad;font-weight:bold">hotfix</text>
+<text x="500" y="22">v1.0</text><text x="618" y="22">v1.0.1</text>
+</svg></div>
+</section>
+
+<section id="donde">
+<h2>2. ¿Dónde usarlo?</h2>
+<p>GitFlow rinde en proyectos donde las versiones se <b>publican en fechas concretas</b> y a veces hay que mantener varias versiones a la vez.</p>
+<ul>
+<li><b>Software con versiones numeradas:</b> librerías, SDKs, programas de escritorio.</li>
+<li><b>Apps móviles:</b> cada publicación pasa por revisión de la tienda, así que no se puede lanzar cada cinco minutos.</li>
+<li><b>Equipos medianos o grandes</b> donde varias personas trabajan en funcionalidades distintas a la vez.</li>
+<li><b>Entornos con QA o certificación:</b> banca, salud, sistemas con auditoría, donde una versión se prueba a fondo antes de salir.</li>
+<li><b>Productos que dan soporte a varias versiones</b> (por ejemplo la 1.x y la 2.x al mismo tiempo).</li>
+</ul>
+<div class="box no"><b>Donde suele sobrar:</b> aplicaciones web que se despliegan varias veces al día, equipos pequeños con integración continua y entrega continua (CD). Ahí se prefieren flujos más simples como <i>GitHub Flow</i> o <i>trunk-based development</i>.</div>
+</section>
+
+<section id="como">
+<h2>3. ¿Cómo usarlo?</h2>
+<p>Se puede hacer con comandos normales de Git. Estos son los cuatro ciclos que debes dominar. (Existe también la extensión <code>git flow</code>, que automatiza estos pasos, pero conviene entender lo que hace por debajo.)</p>
+
+<h3>Inicio: crear develop</h3>
+<pre><code>git checkout main
+git checkout -b develop
+git push -u origin develop</code></pre>
+
+<h3><span class="tag t-feat">feature</span> Una funcionalidad nueva</h3>
+<pre><code>git checkout develop
+git checkout -b feature/login
+# ...trabajas y haces commits...
+git checkout develop
+git merge --no-ff feature/login
+git branch -d feature/login</code></pre>
+<p>El flag <code>--no-ff</code> crea siempre un commit de fusión, para que en el historial se vea que ese grupo de commits fue una funcionalidad.</p>
+
+<h3><span class="tag t-rel">release</span> Preparar una versión</h3>
+<pre><code>git checkout develop
+git checkout -b release/1.0.0
+# solo arreglos menores, versión, documentación
+git checkout main
+git merge --no-ff release/1.0.0
+git tag -a v1.0.0 -m "Versión 1.0.0"
+git checkout develop
+git merge --no-ff release/1.0.0
+git branch -d release/1.0.0</code></pre>
+<p>Dentro de una release <b>no se añaden funcionalidades nuevas</b>. Mientras tanto, <code>develop</code> sigue recibiendo features para la siguiente versión.</p>
+
+<h3><span class="tag t-hot">hotfix</span> Error urgente en producción</h3>
+<pre><code>git checkout main
+git checkout -b hotfix/1.0.1
+# corriges el error
+git checkout main
+git merge --no-ff hotfix/1.0.1
+git tag -a v1.0.1 -m "Hotfix 1.0.1"
+git checkout develop
+git merge --no-ff hotfix/1.0.1
+git branch -d hotfix/1.0.1</code></pre>
+<p>Parte de <code>main</code> porque el error está en producción. Se fusiona también en <code>develop</code> para que el arreglo no se pierda en la siguiente versión.</p>
+
+<h3>Reglas de oro</h3>
+<ul>
+<li>Nunca se hacen commits directos en <code>main</code>.</li>
+<li>Las features salen de <code>develop</code> y vuelven a <code>develop</code>.</li>
+<li>Las release y los hotfix terminan en <b>dos</b> ramas: <code>main</code> y <code>develop</code>.</li>
+<li>Cada fusión en <code>main</code> lleva una etiqueta (tag) de versión.</li>
+</ul>
+</section>
+
+<section id="cuando">
+<h2>4. ¿Cuándo usarlo?</h2>
+<div class="box ok"><b>Úsalo cuando:</b>
+<ul>
+<li>Lanzas versiones planificadas (mensual, trimestral…) y no cada commit.</li>
+<li>Necesitas una fase de pruebas o estabilización antes de publicar.</li>
+<li>Debes mantener versiones antiguas con parches.</li>
+<li>El equipo es grande y necesita un orden claro de quién fusiona qué y dónde.</li>
+</ul></div>
+<div class="box no"><b>Evítalo cuando:</b>
+<ul>
+<li>Despliegas a producción muchas veces al día.</li>
+<li>Eres una sola persona o un equipo de 2–3 con un proyecto sencillo.</li>
+<li>Solo existe una versión en producción y siempre es la última.</li>
+<li>Tu equipo aún no domina Git: el exceso de ramas puede generar más conflictos que orden.</li>
+</ul></div>
+<h3>Cómo decidir por rama, en una frase</h3>
+<ul>
+<li>¿Funcionalidad nueva? → <b>feature</b>.</li>
+<li>¿Preparar la próxima versión? → <b>release</b>.</li>
+<li>¿Error grave ya en producción? → <b>hotfix</b>.</li>
+<li>¿Error en algo que aún no se publicó? → corrígelo en su <b>feature</b> o en <b>develop</b>.</li>
+</ul>
+</section>
+
+<section id="juego">
+<h2>5. Juego: Misión GitFlow</h2>
+<p>Aprendes mejor cuando decides bajo presión. Tienes 3 vidas: cada error cuesta una. Cada acierto suma puntos, y las rachas suman extra. Si pierdes, puedes reintentar.</p>
+<div id="game" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+const Q=[
+{q:"Tu equipo va a construir un módulo de pagos nuevo. ¿De qué rama creas tu rama de trabajo?",o:["main","develop","release/1.0","hotfix/1.0.1"],a:1,e:"Las features nacen de develop, que es la rama de integración."},
+{q:"Los clientes reportan un error grave en la versión 2.3.0 que ya está publicada. ¿Qué haces?",o:["Crear feature/arreglo desde develop","Crear hotfix/2.3.1 desde main","Hacer commit directo en develop","Esperar a la próxima release"],a:1,e:"Un error en producción se corrige con un hotfix que parte de main."},
+{q:"Terminaste una feature. ¿A dónde se fusiona?",o:["A main","A release","A develop","A hotfix"],a:2,e:"Las features vuelven siempre a develop."},
+{q:"Estás en release/1.4.0 y alguien propone añadir una funcionalidad nueva. ¿Qué respondes?",o:["Sí, se agrega a la release","No: va a una feature para la siguiente versión","Sí, pero directo a main","Se borra la release y se empieza de nuevo"],a:1,e:"Una release solo admite arreglos menores y preparación. Lo nuevo espera a la siguiente."},
+{q:"¿En cuántas ramas se fusiona una release al terminar?",o:["Solo en main","Solo en develop","En main y en develop","En ninguna, se descarta"],a:2,e:"En main (con tag de versión) y en develop (para no perder los arreglos)."},
+{q:"¿Qué rama contiene únicamente versiones ya publicadas?",o:["develop","feature/*","main","release/*"],a:2,e:"main refleja producción: solo versiones publicadas y etiquetadas."},
+{q:"Tu app web se despliega 20 veces al día con CI/CD y es un equipo de 3 personas. ¿GitFlow es buena opción?",o:["Sí, siempre es lo mejor","Probablemente no: conviene un flujo más simple","Sí, pero sin develop","Solo si usas más de 50 ramas"],a:1,e:"Con despliegue continuo, GitFlow añade ceremonia innecesaria. Mejor GitHub Flow o trunk-based."},
+{q:"Acabas de fusionar un hotfix en main. ¿Qué falta para no perder el arreglo?",o:["Nada, ya está","Fusionarlo también en develop","Borrar develop","Crear una release nueva"],a:1,e:"El hotfix termina en dos ramas: main y develop."},
+{q:"¿Para qué sirve el flag --no-ff en git merge?",o:["Para forzar el push","Para crear siempre un commit de fusión y conservar la historia de la rama","Para ignorar conflictos","Para borrar la rama de origen"],a:1,e:"--no-ff evita el fast-forward y deja visible en el historial que existió una rama."}
+];
+const STEPS=["git checkout develop","git checkout -b release/1.0.0","git checkout main","git merge --no-ff release/1.0.0","git tag -a v1.0.0 -m \"v1.0.0\"","git checkout develop","git merge --no-ff release/1.0.0","git branch -d release/1.0.0"];
+const g=document.getElementById("game");
+let S;
+function start(){S={i:0,lives:3,pts:0,streak:0,ok:0,order:[],used:[],phase:"q"};render()}
+function hud(){const p=S.phase==="q"?S.i:Q.length;return `<div class="hud"><span>Vidas: ${"❤".repeat(S.lives)}${"✖".repeat(3-S.lives)}</span><span>Puntos: ${S.pts}</span><span>Racha: ${S.streak}</span></div><div class="bar"><i style="width:${p/(Q.length+1)*100}%"></i></div>`}
+function render(){
+ if(S.lives<=0)return end(false);
+ if(S.phase==="q"){
+  const q=Q[S.i];
+  g.innerHTML=hud()+`<p><b>Misión ${S.i+1} de ${Q.length}</b></p><p>${q.q}</p>`+q.o.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join("")+`<div id="fb"></div>`;
+  g.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ } else if(S.phase==="o"){
+  g.innerHTML=hud()+`<p><b>Reto final:</b> ordena los pasos para cerrar la release 1.0.0. Toca los comandos en el orden correcto.</p><ol class="slots">${S.order.map(s=>`<li>${s}</li>`).join("")}</ol><div class="chips">${shuffled.map((s,k)=>`<button class="chip ${S.used.includes(k)?"used":""}" ${S.used.includes(k)?"disabled":""} data-k="${k}">${s}</button>`).join("")}</div><button class="btn" id="undo" style="background:var(--mu)">Deshacer último</button><div id="fb"></div>`;
+  g.querySelectorAll(".chip").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  g.querySelector("#undo").onclick=()=>{S.order.pop();S.used.pop();render()};
+ }
+}
+function answer(k){
+ const q=Q[S.i],good=k===q.a,btns=g.querySelectorAll(".opt");
+ btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("good");else if(j===k)b.classList.add("bad")});
+ if(good){S.streak++;S.ok++;S.pts+=10+(S.streak>1?S.streak*2:0)}else{S.streak=0;S.lives--}
+ const fb=g.querySelector("#fb");fb.style.display="block";
+ fb.innerHTML=`<b>${good?"¡Correcto!":"Casi."}</b> ${q.e}<br><button class="btn" id="nx">${S.lives<=0?"Ver resultado":"Siguiente"}</button>`;
+ g.querySelector("#nx").onclick=()=>{if(S.lives<=0)return end(false);S.i++;if(S.i>=Q.length){S.phase="o";shuffled=[...STEPS].sort(()=>Math.random()-.5)}render()};
+}
+let shuffled=[];
+function pick(k){
+ const n=S.order.length,s=shuffled[k];
+ if(s===STEPS[n]){S.order.push(s);S.used.push(k);S.pts+=3;if(S.order.length===STEPS.length)return end(true);render()}
+ else{S.lives--;S.streak=0;render();if(S.lives>0){const f=g.querySelector("#fb");f.style.display="block";f.innerHTML="Ese no va ahora. Piensa: ¿qué rama ya está lista y qué falta hacer en ella? Pierdes una vida."}}
+}
+function end(win){
+ const max=Q.length*10;
+ const rank=!win?"Aprendiz: repasa las secciones y vuelve a intentarlo.":S.ok>=9?"Maestro GitFlow":S.ok>=7?"Desarrollador sólido":"Buen camino: repasa los fallos";
+ g.innerHTML=`<h3>${win?"¡Misión completada!":"Sin vidas"}</h3><p><b>${rank}</b></p><p>Aciertos: ${S.ok} de ${Q.length}. Puntos: ${S.pts}.${win?"":" Llegaste a la pregunta "+(S.phase==="q"?S.i+1:"final")+"."}</p><p>${S.ok<Q.length?"Vuelve a leer las secciones de las preguntas que fallaste: ¿Qué es? para las ramas, ¿Cómo? para los comandos y ¿Cuándo? para decidir.":"Dominas las ramas, los comandos y el criterio de cuándo usar GitFlow."}</p><button class="btn" id="re">Jugar de nuevo</button>`;
+ g.querySelector("#re").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
