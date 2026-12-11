@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprende Git Flow</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    color: #222;
+}
+
+header {
+    background: #172b4d;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+nav {
+    background: #24456c;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+section {
+    background: white;
+    margin: 20px auto;
+    padding: 25px;
+    max-width: 900px;
+    border-radius: 10px;
+}
+
+h2 {
+    color: #24456c;
+}
+
+.rama {
+    background: #e5effa;
+    padding: 12px;
+    margin: 10px 0;
+    border-left: 5px solid #2676b9;
+}
+
+button {
+    background: #2676b9;
+    color: white;
+    border: none;
+    padding: 12px;
+    margin: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #174b7a;
+}
+
+#resultado {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    background: #172b4d;
+    color: white;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Aprende Git Flow</h1>
+    <p>Conoce, comprende y practica el control de versiones</p>
+</header>
+
+<nav>
+    <a href="#quees">¿Qué es?</a>
+    <a href="#donde">Dónde usarlo</a>
+    <a href="#cuando">Cuándo usarlo</a>
+    <a href="#como">Cómo usarlo</a>
+    <a href="#juego">Juego</a>
+</nav>
+
+<section id="quees">
+    <h2>1. ¿Qué es Git Flow?</h2>
+
+    <p>
+        Git Flow es un modelo de trabajo que permite organizar
+        el desarrollo de proyectos utilizando ramas en Git.
+    </p>
+
+    <p>
+        Su objetivo es mantener organizado el código,
+        separar las nuevas funciones y evitar problemas
+        al momento de actualizar un proyecto.
+    </p>
+</section>
+
+<section id="donde">
+    <h2>2. ¿Dónde se utiliza?</h2>
+
+    <p>Git Flow se utiliza principalmente en:</p>
+
+    <ul>
+        <li>Desarrollo de páginas web.</li>
+        <li>Creación de aplicaciones.</li>
+        <li>Proyectos de programación en equipo.</li>
+        <li>Sistemas informáticos.</li>
+        <li>Proyectos que necesitan publicar versiones.</li>
+    </ul>
+</section>
+
+<section id="cuando">
+    <h2>3. ¿Cuándo se utiliza?</h2>
+
+    <p>
+        Se utiliza cuando un equipo necesita organizar
+        diferentes tareas de programación sin modificar
+        directamente la versión estable del proyecto.
+    </p>
+
+    <p>Ejemplos:</p>
+
+    <ul>
+        <li>Cuando se desarrolla una nueva función.</li>
+        <li>Cuando se prepara una nueva versión.</li>
+        <li>Cuando se necesita corregir un error.</li>
+        <li>Cuando varias personas trabajan en el mismo proyecto.</li>
+    </ul>
+</section>
+
+<section id="como">
+    <h2>4. ¿Cómo se utiliza Git Flow?</h2>
+
+    <div class="rama">
+        <h3>MAIN</h3>
+        <p>Contiene la versión estable del proyecto.</p>
+    </div>
+
+    <div class="rama">
+        <h3>DEVELOP</h3>
+        <p>Integra las nuevas funcionalidades.</p>
+    </div>
+
+    <div class="rama">
+        <h3>FEATURE</h3>
+        <p>Permite desarrollar nuevas características.</p>
+    </div>
+
+    <div class="rama">
+        <h3>RELEASE</h3>
+        <p>Prepara y prueba una nueva versión.</p>
+    </div>
+
+    <div class="rama">
+        <h3>HOTFIX</h3>
+        <p>Corrige errores urgentes de la versión publicada.</p>
+    </div>
+
+    <h3>Ejemplo de comandos:</h3>
+
+    <pre>
+git switch -c develop
+
+git switch develop
+
+git switch -c feature/login
+
+git add .
+
+git commit -m "Nueva funcion"
+
+git switch develop
+
+git merge feature/login
+    </pre>
+</section>
+
+<section id="juego">
+    <h2>5. Juego interactivo: Aprende Git Flow</h2>
+
+    <p>
+        Responde las siguientes preguntas y demuestra
+        cuánto has aprendido.
+    </p>
+
+    <h3 id="pregunta"></h3>
+
+    <div id="opciones"></div>
+
+    <p id="resultado"></p>
+
+    <p>
+        Puntuación:
+        <span id="puntos">0</span>
+    </p>
+
+    <button onclick="siguientePregunta()"
+            id="siguiente" disabled>
+        Siguiente pregunta
+    </button>
+
+    <button onclick="reiniciarJuego()">
+        Reiniciar juego
+    </button>
+</section>
+
+<footer>
+    <p>Aprendiendo Git Flow - Educación en programación</p>
+</footer>
+
+<script>
+
+const preguntas = [
+
+{
+    pregunta: "¿Qué es Git Flow?",
+    opciones: [
+        "Un lenguaje de programación",
+        "Un modelo para organizar ramas de Git",
+        "Un navegador web"
+    ],
+    correcta: 1,
+    explicacion: "Git Flow organiza el trabajo mediante ramas."
+},
+
+{
+    pregunta: "¿Qué rama contiene el código estable?",
+    opciones: [
+        "MAIN",
+        "FEATURE",
+        "HOTFIX"
+    ],
+    correcta: 0,
+    explicacion: "MAIN contiene la versión estable del proyecto."
+},
+
+{
+    pregunta: "¿Para qué sirve FEATURE?",
+    opciones: [
+        "Eliminar archivos",
+        "Crear nuevas funcionalidades",
+        "Publicar una página web"
+    ],
+    correcta: 1,
+    explicacion: "FEATURE permite desarrollar nuevas características."
+},
+
+{
+    pregunta: "¿Qué rama prepara una nueva versión?",
+    opciones: [
+        "HOTFIX",
+        "FEATURE",
+        "RELEASE"
+    ],
+    correcta: 2,
+    explicacion: "RELEASE sirve para preparar una versión."
+},
+
+{
+    pregunta: "¿Para qué sirve HOTFIX?",
+    opciones: [
+        "Crear usuarios",
+        "Corregir errores urgentes",
+        "Diseñar páginas"
+    ],
+    correcta: 1,
+    explicacion: "HOTFIX permite corregir problemas urgentes."
+},
+
+{
+    pregunta: "¿Desde qué rama se crea normalmente FEATURE?",
+    opciones: [
+        "MAIN",
+        "DEVELOP",
+        "RELEASE"
+    ],
+    correcta: 1,
+    explicacion: "Las ramas FEATURE nacen normalmente desde DEVELOP."
+}
+
+];
+
+let posicion = 0;
+let puntos = 0;
+let respondido = false;
+
+function mostrarPregunta() {
+
+    respondido = false;
+
+    let p = preguntas[posicion];
+
+    document.getElementById("pregunta").innerText =
+        (posicion + 1) + ". " + p.pregunta;
+
+    document.getElementById("opciones").innerHTML = "";
+
+    document.getElementById("resultado").innerText = "";
+
+    document.getElementById("siguiente").disabled = true;
+
+    p.opciones.forEach(function(opcion, indice) {
+
+        let boton = document.createElement("button");
+
+        boton.innerText = opcion;
+
+        boton.onclick = function() {
+            comprobarRespuesta(indice);
+        };
+
+        document.getElementById("opciones")
+            .appendChild(boton);
+
+    });
+
+}
+
+function comprobarRespuesta(indice) {
+
+    if (respondido) return;
+
+    respondido = true;
+
+    let p = preguntas[posicion];
+
+    if (indice === p.correcta) {
+
+        puntos++;
+
+        document.getElementById("resultado").innerText =
+            "¡Correcto! " + p.explicacion;
+
+    } else {
+
+        document.getElementById("resultado").innerText =
+            "Respuesta incorrecta. " + p.explicacion;
+
+    }
+
+    document.getElementById("puntos").innerText = puntos;
+
+    document.getElementById("siguiente").disabled = false;
+
+}
+
+function siguientePregunta() {
+
+    if (!respondido) return;
+
+    posicion++;
+
+    if (posicion < preguntas.length) {
+
+        mostrarPregunta();
+
+    } else {
+
+        document.getElementById("pregunta").innerText =
+            "¡Juego terminado!";
+
+        document.getElementById("opciones").innerHTML = "";
+
+        document.getElementById("resultado").innerText =
+            "Obtuviste " + puntos + " de " +
+            preguntas.length + " puntos.";
+
+        document.getElementById("siguiente").disabled = true;
+
+    }
+
+}
+
+function reiniciarJuego() {
+
+    posicion = 0;
+    puntos = 0;
+
+    document.getElementById("puntos").innerText = 0;
+
+    mostrarPregunta();
+
+}
+
+mostrarPregunta();
+
+</script>
+
+</body>
+</html>
