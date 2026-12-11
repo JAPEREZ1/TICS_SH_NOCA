@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aprende Gitflow</title>
+<style>
+:root{--bg:#eef2f0;--card:#fff;--tx:#18221f;--mu:#56635e;--bd:#d6dfdb;--ac:#1f6f5c;--ok:#2e7d32;--bad:#c62828;--code:#14201c;--codetx:#d9efe7;
+--main:#d1495b;--dev:#1f6f5c;--fea:#3b82c4;--rel:#d99a2b;--hot:#8e44ad;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#18231f;--tx:#e6eeea;--mu:#9fb0a9;--bd:#2b3a35;--ac:#5cc0a2;--ok:#6fcf75;--bad:#ef6a6a;--code:#0a110e;--codetx:#cfe9df;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.65 Georgia,"Iowan Old Style",serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3,nav,button,select,.btn{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:2.5rem 1rem 1.5rem;text-align:center}
+header h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0;letter-spacing:-.02em;line-height:1.05}
+header p{color:var(--mu);max-width:36rem;margin:.6rem auto 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;gap:.3rem;overflow-x:auto;padding:.5rem 1rem;padding-top:calc(.5rem + env(safe-area-inset-top,0px));justify-content:center}
+nav a{color:var(--tx);text-decoration:none;padding:.3rem .7rem;border-radius:99px;white-space:nowrap;font-size:.92rem}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--ac)}
+main{max-width:52rem;margin:auto;padding:0 1rem 3rem}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:1.3rem 1.5rem;margin:1.2rem 0;scroll-margin-top:4rem}
+h2{margin:0 0 .5rem;font-size:1.6rem}
+h3{margin:1.2rem 0 .3rem;font-size:1.1rem}
+.b{display:inline-block;padding:0 .5rem;border-radius:6px;color:#fff;font:600 .85rem/1.7 system-ui,sans-serif}
+.main{background:var(--main)}.dev{background:var(--dev)}.fea{background:var(--fea)}.rel{background:var(--rel)}.hot{background:var(--hot)}
+.key{border-left:4px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);padding:.6rem 1rem;border-radius:0 8px 8px 0;margin:1rem 0}
+pre{background:var(--code);color:var(--codetx);padding:.9rem 1rem;border-radius:10px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:1px solid var(--bd);padding:.5rem;text-align:left;vertical-align:top}
+svg text{font:600 12px system-ui,sans-serif;fill:var(--tx)}
+.q{margin:1rem 0;padding-bottom:.8rem;border-bottom:1px dashed var(--bd)}
+.opts{display:grid;gap:.4rem;margin-top:.4rem}
+button,.btn{font-size:.95rem;padding:.55rem .9rem;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;text-align:left}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card));border-color:var(--ok)}
+button.bad{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad)}
+.go{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+select{font-size:.95rem;padding:.35rem;border-radius:7px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.msg{font-family:system-ui,sans-serif;font-weight:600;margin:.6rem 0 0}
+.pool,.seq{display:flex;flex-direction:column;gap:.4rem;min-height:2rem}
+.seq{border:2px dashed var(--bd);border-radius:10px;padding:.5rem;margin:.6rem 0}
+#total{font:700 clamp(3rem,12vw,5rem)/1 system-ui,sans-serif;color:var(--ac);text-align:center;margin:.5rem 0}
+.bar{height:12px;background:var(--bg);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .5s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<nav>
+<a href="#que">¿Qué es?</a><a href="#donde">¿Dónde?</a><a href="#como">¿Cómo?</a><a href="#cuando">¿Cuándo?</a><a href="#juegos">Juegos</a><a href="#nota">Mi nota</a>
+</nav>
+<header>
+<h1>Gitflow</h1>
+<p>Lo esencial para entender, usar y decidir cuándo aplicar este modelo de ramas. Al final, pon a prueba lo que aprendiste.</p>
+</header>
+<main>
+
+<section id="que">
+<h2>¿Qué es?</h2>
+<p>Gitflow es un <strong>modelo de ramificación</strong> para Git, propuesto por Vincent Driessen en 2010. Define qué ramas existen, para qué sirve cada una, de dónde nacen y a dónde se fusionan. Su objetivo es ordenar el trabajo en equipo y las <strong>versiones (releases)</strong> del software.</p>
+<div class="key"><strong>Idea clave:</strong> dos ramas permanentes (<span class="b main">main</span> y <span class="b dev">develop</span>) y tres tipos de ramas temporales (<span class="b fea">feature</span>, <span class="b rel">release</span>, <span class="b hot">hotfix</span>).</div>
+<div class="tw">
+<svg viewBox="0 0 760 260" width="100%" role="img" aria-label="Diagrama de ramas de Gitflow">
+<g stroke-width="4" fill="none" stroke-linecap="round">
+<path d="M90 30H740" stroke="var(--main)"/><path d="M90 180H740" stroke="var(--dev)"/>
+<path d="M200 180L260 230H320L420 180" stroke="var(--fea)"/>
+<path d="M120 30L300 80L360 30M300 80L380 180" stroke="var(--hot)"/>
+<path d="M480 180L560 130L660 30M560 130L640 180" stroke="var(--rel)"/>
+</g>
+<g stroke="var(--card)" stroke-width="2">
+<circle cx="120" cy="30" r="9" fill="var(--main)"/><circle cx="360" cy="30" r="9" fill="var(--main)"/><circle cx="660" cy="30" r="9" fill="var(--main)"/>
+<circle cx="300" cy="80" r="8" fill="var(--hot)"/><circle cx="560" cy="130" r="8" fill="var(--rel)"/>
+<circle cx="120" cy="180" r="8" fill="var(--dev)"/><circle cx="200" cy="180" r="8" fill="var(--dev)"/><circle cx="380" cy="180" r="8" fill="var(--dev)"/><circle cx="420" cy="180" r="8" fill="var(--dev)"/><circle cx="480" cy="180" r="8" fill="var(--dev)"/><circle cx="640" cy="180" r="8" fill="var(--dev)"/>
+<circle cx="260" cy="230" r="8" fill="var(--fea)"/><circle cx="320" cy="230" r="8" fill="var(--fea)"/>
+</g>
+<text x="8" y="34">main</text><text x="8" y="84">hotfix</text><text x="8" y="134">release</text><text x="8" y="184">develop</text><text x="8" y="234">feature</text>
+<text x="104" y="14">v1.0</text><text x="340" y="14">v1.0.1</text><text x="644" y="14">v1.1</text>
+</svg>
+</div>
+<div class="tw"><table>
+<tr><th>Rama</th><th>Para qué sirve</th><th>Nace de</th><th>Se fusiona en</th></tr>
+<tr><td><span class="b main">main</span></td><td>Código en producción. Cada commit es una versión etiquetada (tag).</td><td>—</td><td>—</td></tr>
+<tr><td><span class="b dev">develop</span></td><td>Integración: aquí se junta lo que irá en la próxima versión.</td><td>main</td><td>—</td></tr>
+<tr><td><span class="b fea">feature/*</span></td><td>Una funcionalidad nueva.</td><td>develop</td><td>develop</td></tr>
+<tr><td><span class="b rel">release/*</span></td><td>Preparar una versión: pruebas, número de versión, últimos ajustes. Sin funcionalidades nuevas.</td><td>develop</td><td>main y develop + tag</td></tr>
+<tr><td><span class="b hot">hotfix/*</span></td><td>Arreglo urgente de un error en producción.</td><td>main</td><td>main y develop + tag</td></tr>
+</table></div>
+</section>
+
+<section id="donde">
+<h2>¿Dónde se usa?</h2>
+<p>En proyectos donde el software se entrega por <strong>versiones numeradas</strong>: aplicaciones móviles (que pasan por revisión de las tiendas), software de escritorio, librerías con versionado semántico, productos instalados en clientes y equipos con un proceso de QA antes de publicar.</p>
+<p>Funciona con cualquier servidor Git: GitHub, GitLab o Bitbucket. Las fusiones suelen hacerse mediante <em>pull requests</em> para que otro miembro revise el código.</p>
+</section>
+
+<section id="como">
+<h2>¿Cómo se usa?</h2>
+<p>Puedes usar la extensión <code>git-flow</code> (comandos cortos) o Git normal. Ambos hacen lo mismo.</p>
+<h3>1. Iniciar el proyecto</h3>
+<pre>git flow init          # crea develop y define prefijos (feature/, release/, hotfix/)</pre>
+<h3>2. Trabajar en una funcionalidad</h3>
+<pre>git flow feature start login
+# ...commits...
+git flow feature finish login
+
+# Equivalente con Git:
+git checkout -b feature/login develop
+git checkout develop
+git merge --no-ff feature/login
+git branch -d feature/login</pre>
+<h3>3. Preparar una versión</h3>
+<pre>git flow release start 1.1.0
+# ajustar versión, corregir detalles
+git flow release finish 1.1.0   # fusiona en main y develop, crea tag 1.1.0
+git push origin main develop --tags</pre>
+<h3>4. Arreglar un error en producción</h3>
+<pre>git flow hotfix start 1.0.1
+# corregir el error
+git flow hotfix finish 1.0.1    # fusiona en main y develop, crea tag 1.0.1
+git push origin main develop --tags</pre>
+<div class="key"><strong>Clave:</strong> <code>--no-ff</code> crea siempre un commit de fusión, así el historial muestra que esos commits fueron una feature. Y todo lo que llega a main también vuelve a develop, para no perder arreglos.</div>
+</section>
+
+<section id="cuando">
+<h2>¿Cuándo usarlo?</h2>
+<div class="tw"><table>
+<tr><th>Úsalo cuando…</th><th>Evítalo cuando…</th></tr>
+<tr><td>Publicas versiones planificadas (v1.0, v1.1…).</td><td>Despliegas a producción varias veces al día.</td></tr>
+<tr><td>Necesitas mantener o parchear versiones en uso.</td><td>Es un proyecto pequeño o eres una sola persona.</td></tr>
+<tr><td>Hay una fase de pruebas antes de cada lanzamiento.</td><td>Haces entrega continua (CI/CD) de una web.</td></tr>
+</table></div>
+<p>Para despliegue continuo se prefieren modelos más simples: <strong>GitHub Flow</strong> (main + ramas cortas con pull request) o <strong>trunk-based development</strong>. El propio Driessen añadió en 2020 una nota recomendando esos flujos para aplicaciones web con entrega continua.</p>
+</section>
+
+<section id="juegos">
+<h2>Juego 1: preguntas rápidas</h2>
+<p>Un punto por respuesta correcta. Solo cuenta el primer intento.</p>
+<div id="quiz"></div>
+</section>
+
+<section>
+<h2>Juego 2: ¿de dónde nace y a dónde va?</h2>
+<p>Elige el origen y el destino de cada rama. Un punto por rama completa.</p>
+<div class="tw"><table id="ramas"></table></div>
+<button class="go" id="chkR">Comprobar ramas</button>
+<p class="msg" id="mR"></p>
+</section>
+
+<section>
+<h2>Juego 3: ordena el hotfix</h2>
+<p>Hay un error grave en producción. Toca los pasos en el orden correcto (2 puntos).</p>
+<div class="pool" id="pool"></div>
+<div class="seq" id="seq" aria-live="polite"></div>
+<button id="resO">Reiniciar orden</button> <button class="go" id="chkO">Comprobar orden</button>
+<p class="msg" id="mO"></p>
+</section>
+
+<section id="nota">
+<h2>Mi nota</h2>
+<div id="total">0 / 10</div>
+<div class="bar"><i id="fill"></i></div>
+<p class="msg" id="mT">Completa los tres juegos para ver tu resultado.</p>
+<button onclick="location.reload()">Volver a empezar</button>
+</section>
+</main>
+
+<script>
+const S={q:0,r:0,o:0},D={q:0,r:false,o:false};
+function upd(){const t=S.q+S.r+S.o;document.getElementById('total').textContent=t+' / 10';
+document.getElementById('fill').style.width=t*10+'%';
+if(D.q===5&&D.r&&D.o){document.getElementById('mT').textContent=t>=9?'¡Excelente! Dominas lo esencial de Gitflow.':t>=6?'Bien. Repasa la tabla de ramas y vuelve a intentarlo.':'Vuelve a leer la teoría con calma y repite los juegos.'}}
+
+const Q=[
+["¿Qué rama refleja siempre el código en producción?",["develop","main","release","feature"],1],
+["¿Desde qué rama se crea una feature?",["main","hotfix","develop","release"],2],
+["Hay un error crítico en producción. ¿Qué rama creas?",["feature","release","hotfix","develop"],2],
+["¿Para qué sirve una rama release?",["Añadir funcionalidades grandes","Preparar y probar una versión antes de publicarla","Guardar copias de seguridad","Borrar ramas antiguas"],1],
+["Tu equipo despliega varias veces al día. ¿Qué te conviene más?",["Gitflow completo","GitHub Flow o trunk-based","Trabajar sin ramas","Una rama release por commit"],1]];
+const qz=document.getElementById('quiz');
+Q.forEach(([p,o,a],i)=>{const d=document.createElement('div');d.className='q';
+d.innerHTML='<strong>'+(i+1)+'. '+p+'</strong><div class="opts"></div>';
+const box=d.querySelector('.opts');
+o.forEach((t,j)=>{const b=document.createElement('button');b.textContent=t;
+b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);
+if(j===a){b.classList.add('ok');S.q++}else{b.classList.add('bad');box.children[a].classList.add('ok')}
+D.q++;upd()};box.appendChild(b)});qz.appendChild(d)});
+
+const R=[["feature","fea","develop","develop"],["release","rel","develop","main y develop"],["hotfix","hot","main","main y develop"]];
+const sel=(o,id)=>'<select id="'+id+'"><option value="">Elige…</option>'+o.map(x=>'<option>'+x+'</option>').join('')+'</select>';
+const tb=document.getElementById('ramas');tb.innerHTML='<tr><th>Rama</th><th>Nace de</th><th>Se fusiona en</th></tr>'+
+R.map((r,i)=>'<tr><td><span class="b '+r[1]+'">'+r[0]+'</span></td><td>'+sel(['develop','main'],'o'+i)+'</td><td>'+sel(['develop','main','main y develop'],'d'+i)+'</td></tr>').join('');
+document.getElementById('chkR').onclick=function(){let p=0;
+R.forEach((r,i)=>{const o=document.getElementById('o'+i),d=document.getElementById('d'+i);
+const ok=o.value===r[2]&&d.value===r[3];if(ok)p++;o.disabled=d.disabled=true;
+o.parentNode.parentNode.style.background=ok?'color-mix(in srgb,var(--ok) 15%,transparent)':'color-mix(in srgb,var(--bad) 15%,transparent)'});
+S.r=p;D.r=true;this.disabled=true;
+document.getElementById('mR').textContent=p+' de 3. Correcto: feature develop→develop; release develop→main y develop; hotfix main→main y develop.';upd()};
+
+const O=["Detectar el error en producción","git flow hotfix start 1.0.1 (nace de main)","Corregir el error y hacer commit","git flow hotfix finish 1.0.1 (fusiona en main y develop, crea tag)","git push origin main develop --tags"];
+const pool=document.getElementById('pool'),seq=document.getElementById('seq');let pick=[];
+function drawO(){pool.innerHTML='';seq.innerHTML=pick.length?'':'<span style="color:var(--mu)">Tu orden aparecerá aquí</span>';
+const rest=O.map((t,i)=>i).filter(i=>!pick.includes(i));
+shuf.filter(i=>rest.includes(i)).forEach(i=>{const b=document.createElement('button');b.textContent=O[i];b.onclick=()=>{pick.push(i);drawO()};pool.appendChild(b)});
+pick.forEach((i,k)=>{const d=document.createElement('div');d.textContent=(k+1)+'. '+O[i];seq.appendChild(d)})}
+const shuf=[...O.keys()].sort(()=>Math.random()-.5);drawO();
+document.getElementById('resO').onclick=()=>{if(!D.o){pick=[];drawO()}};
+document.getElementById('chkO').onclick=function(){
+if(pick.length<O.length){document.getElementById('mO').textContent='Coloca los cinco pasos antes de comprobar.';return}
+const ok=pick.every((v,i)=>v===i);S.o=ok?2:0;D.o=true;this.disabled=true;
+document.getElementById('mO').textContent=ok?'¡Orden perfecto! +2 puntos.':'Orden incorrecto. El correcto es: '+O.map((t,i)=>(i+1)+'. '+t).join(' · ');upd()};
+</script>
+</body>
+</html>
