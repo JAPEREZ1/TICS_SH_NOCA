@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gitflow Quest</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b34; --panel2:#1b2447; --line:#2a3560;
+    --text:#e8ecff; --muted:#9aa6d1; --accent:#7c9cff;
+    --ok:#34d399; --bad:#f87171; --warn:#fbbf24;
+    --main:#f87171; --dev:#60a5fa; --feat:#34d399; --rel:#fbbf24; --hot:#c084fc;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 10% -10%, #1a2760 0%, transparent 60%),
+               radial-gradient(900px 500px at 100% 0%, #3a1d5e 0%, transparent 55%),
+               var(--bg);
+    color:var(--text); min-height:100vh; line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+  h1,h2,h3{margin:0 0 .4em;line-height:1.2}
+  h1{font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.02em}
+  h2{font-size:clamp(1.3rem,3.5vw,1.7rem)}
+  p{margin:.4em 0}
+  code{background:#0e1530;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;color:#c9d6ff}
+  pre{background:#0a0f24;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-family:Consolas,"Cascadia Code",monospace;font-size:.9rem;color:#c9d6ff;margin:12px 0}
+  .card{background:linear-gradient(180deg,var(--panel),#101730);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+  .hero{text-align:center;padding-top:8px}
+  .hero .tag{display:inline-block;background:#1d2850;border:1px solid var(--line);color:var(--accent);padding:4px 12px;border-radius:999px;font-size:.85rem;margin-bottom:10px}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;margin-top:10px;font-size:.88rem}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+  .btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;
+    background:linear-gradient(180deg,#8aa6ff,#6a86f0);color:#0b1020;
+    padding:12px 22px;border-radius:12px;box-shadow:0 4px 0 #3f58b8;transition:transform .08s, box-shadow .08s, filter .15s;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3f58b8}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none;box-shadow:0 4px 0 #3f58b8}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:active{transform:none}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem;margin-top:18px}
+
+  /* mapa de niveles */
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:10px}
+  .level{
+    text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;cursor:pointer;color:inherit;font:inherit;transition:transform .12s,border-color .12s;position:relative;
+  }
+  .level:hover:not(.locked){transform:translateY(-3px);border-color:var(--accent)}
+  .level.locked{opacity:.5;cursor:not-allowed}
+  .level .ic{font-size:1.9rem}
+  .level .nm{font-weight:800;font-size:1.05rem;margin-top:4px}
+  .level .sb{color:var(--muted);font-size:.85rem}
+  .stars{margin-top:8px;font-size:1.1rem;letter-spacing:2px;color:var(--warn)}
+  .stars .off{color:#3a4572}
+
+  /* barra superior del quiz */
+  .hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .hud .l{font-weight:800}
+  .pill{background:#1d2850;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.92rem}
+  .hearts{letter-spacing:3px}
+  .bar{height:10px;background:#0e1530;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#34d399);transition:width .35s}
+
+  .qtext{font-size:clamp(1.1rem,3vw,1.35rem);font-weight:700;margin:6px 0 16px}
+  .opts{display:grid;gap:10px}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+    background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;
+    color:inherit;font:inherit;cursor:pointer;transition:border-color .12s, transform .08s, background .12s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px)}
+  .opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:#0e1530;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+  .opt.ok{border-color:var(--ok);background:rgba(52,211,153,.12)}
+  .opt.bad{border-color:var(--bad);background:rgba(248,113,113,.12)}
+  .opt:disabled{cursor:default}
+
+  .slots,.pool{display:flex;flex-direction:column;gap:8px}
+  .slot{display:flex;gap:10px;align-items:center;min-height:46px;border:2px dashed var(--line);border-radius:12px;padding:6px 10px;background:#0e1530}
+  .slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:#1d2850;display:grid;place-items:center;font-weight:800;font-size:.85rem}
+  .chip{
+    text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;
+    color:inherit;font:inherit;cursor:pointer;width:100%;transition:border-color .12s
+  }
+  .chip:hover:not(:disabled){border-color:var(--accent)}
+  .chip.ok{border-color:var(--ok);background:rgba(52,211,153,.12)}
+  .chip.bad{border-color:var(--bad);background:rgba(248,113,113,.12)}
+  .chip:disabled{cursor:default}
+  .sect{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 8px}
+
+  .fb{margin-top:16px;border-radius:14px;padding:14px 16px;border:1px solid}
+  .fb.ok{background:rgba(52,211,153,.1);border-color:var(--ok)}
+  .fb.bad{background:rgba(248,113,113,.1);border-color:var(--bad)}
+  .fb ol{margin:8px 0 0;padding-left:22px}
+
+  .lesson ul{padding-left:20px;margin:10px 0}
+  .lesson li{margin:8px 0}
+  .big{font-size:3.2rem;line-height:1}
+  .score-big{font-size:2.4rem;font-weight:900;color:var(--accent)}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .pop{animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.cols{grid-template-columns:1fr}}
+  .yes{border-left:4px solid var(--ok)} .no{border-left:4px solid var(--bad)}
+  .box{background:#0e1530;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .box h3{font-size:1rem}
+  .box ul{margin:6px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================================================
+   CONTENIDO DEL JUEGO
+   Para agregar preguntas, edita el arreglo LEVELS.
+   Tipos de pregunta:
+     { t:'choice', q:'...', o:['correcta','mala','mala'], e:'explicación' }   (la 1.ª opción es la correcta; se mezclan solas)
+     { t:'order',  q:'...', items:['paso 1','paso 2',...], e:'explicación' } (items en el orden correcto)
+   ============================================================ */
+const LEVELS = [
+  {
+    icon:'🧭', title:'¿Qué es?', subtitle:'Ramas, roles y orígenes',
+    lesson:{
+      intro:'Gitflow es un <strong>modelo de ramificación</strong> para Git: una convención que dice qué ramas tener y para qué sirve cada una.',
+      bullets:[
+        'Lo propuso <strong>Vincent Driessen</strong> en 2010.',
+        'Tiene <strong>2 ramas permanentes</strong>: <code>main</code> (lo que está en producción) y <code>develop</code> (donde se integra lo que viene).',
+        'Y <strong>3 tipos de ramas temporales</strong>: <code>feature/*</code>, <code>release/*</code> y <code>hotfix/*</code>.',
+        'No es una herramienta ni una función propia de Git: es una forma de organizar el trabajo.'
+      ]
+    },
+    questions:[
+      { t:'choice', q:'¿Qué es Gitflow?',
+        o:['Un modelo de ramificación para Git que define ramas con roles específicos',
+           'Un reemplazo de Git',
+           'Un servidor para alojar repositorios, como GitHub',
+           'Un lenguaje para escribir mensajes de commit'],
+        e:'Gitflow es una convención sobre cómo usar las ramas de Git. Sigues usando Git; solo acuerdas reglas de equipo.' },
+      { t:'choice', q:'¿Quién propuso Gitflow en 2010?',
+        o:['Vincent Driessen','Linus Torvalds','Scott Chacon','Satya Nadella'],
+        e:'Vincent Driessen lo publicó en 2010 en su artículo "A successful Git branching model". Linus Torvalds creó Git, no Gitflow.' },
+      { t:'choice', q:'¿Cuáles son las dos ramas permanentes (de larga duración) de Gitflow?',
+        o:['<code>main</code> y <code>develop</code>','<code>feature</code> y <code>hotfix</code>','<code>release</code> y <code>develop</code>','<code>main</code> y <code>feature</code>'],
+        e:'<code>main</code> y <code>develop</code> existen siempre. Las demás (feature, release, hotfix) nacen y se borran cuando terminan.' },
+      { t:'choice', q:'¿Qué rama contiene el código que está actualmente en producción?',
+        o:['<code>main</code> (antes llamada <code>master</code>)','<code>develop</code>','<code>feature/login</code>','<code>release/1.0.0</code>'],
+        e:'<code>main</code> solo recibe código listo para producción, y cada versión queda marcada con una etiqueta (tag).' },
+      { t:'choice', q:'¿Para qué sirve la rama <code>develop</code>?',
+        o:['Integrar las funcionalidades terminadas que irán en la próxima versión',
+           'Guardar solo las versiones ya publicadas',
+           'Corregir errores urgentes de producción',
+           'Hacer pruebas personales que nadie más verá'],
+        e:'<code>develop</code> es la rama de integración: ahí se juntan todas las features terminadas antes de preparar una release.' }
+    ]
+  },
+  {
+    icon:'🌍', title:'¿Dónde se usa?', subtitle:'Proyectos, equipos y herramientas',
+    lesson:{
+      intro:'Gitflow brilla en proyectos con <strong>versiones planificadas y numeradas</strong>.',
+      bullets:[
+        'Apps móviles y de escritorio, librerías, videojuegos y software empresarial con ciclos de entrega definidos.',
+        'Equipos con <strong>varios desarrolladores en paralelo</strong> y una fase de pruebas (QA) antes de publicar.',
+        'Se puede aplicar desde la terminal, <strong>Visual Studio</strong> (ventana de cambios de Git), Sourcetree o GitKraken.',
+        'Los repositorios suelen estar en GitHub, GitLab, Bitbucket o Azure DevOps.',
+        'Existe una extensión llamada <strong>git-flow</strong> que añade atajos (<code>git flow ...</code>), pero no es obligatoria.'
+      ]
+    },
+    questions:[
+      { t:'choice', q:'¿En qué tipo de proyecto encaja mejor Gitflow?',
+        o:['Software con versiones planificadas y numeradas (apps, librerías, software empresarial)',
+           'Una página con un solo archivo HTML',
+           'Documentos que nunca cambian',
+           'Proyectos sin control de versiones'],
+        e:'Gitflow aprovecha las ramas release y las etiquetas de versión, así que rinde más cuando hay lanzamientos planificados.' },
+      { t:'choice', q:'¿Cuál de estas opciones NO es una herramienta o plataforma donde se pueda aplicar Gitflow?',
+        o:['Microsoft Paint','Visual Studio con Git','Azure DevOps Repos','GitHub, GitLab o Bitbucket'],
+        e:'Gitflow necesita Git. Visual Studio, Azure DevOps, GitHub, GitLab y Bitbucket trabajan con Git; Paint no.' },
+      { t:'choice', q:'Verdadero o falso: Gitflow es un comando nativo de Git, igual que <code>git commit</code>.',
+        o:['Falso: es una convención de ramas; la extensión git-flow solo ofrece atajos','Verdadero: viene incluido en el núcleo de Git'],
+        e:'Gitflow es un modelo de trabajo. Puedes seguirlo solo con comandos normales de Git, o usar la extensión git-flow para abreviar pasos.' },
+      { t:'choice', q:'¿Qué equipo se beneficia más de Gitflow?',
+        o:['Uno con varios desarrolladores, QA y ciclos de liberación definidos',
+           'Una sola persona haciendo un experimento de fin de semana',
+           'Un equipo que despliega a producción 30 veces al día de forma automática',
+           'Nadie: Gitflow no sirve en equipos'],
+        e:'Con varios desarrolladores en paralelo, las ramas feature evitan pisarse, y la release da tiempo a QA para estabilizar.' },
+      { t:'choice', q:'Tu empresa publica una app móvil cada dos semanas después de que QA la revisa. ¿Gitflow encaja?',
+        o:['Sí: la rama release permite estabilizar la versión mientras el equipo sigue desarrollando en develop',
+           'No: las apps móviles no usan Git',
+           'Sí, pero solo si borras la rama develop',
+           'No: Gitflow solo sirve para sitios web'],
+        e:'Mientras QA prueba <code>release/x.y.z</code>, el equipo puede seguir integrando nuevas features en <code>develop</code> sin romper la versión que se va a publicar.' }
+    ]
+  },
+  {
+    icon:'🛠️', title:'¿Cómo se usa?', subtitle:'Comandos y flujo paso a paso',
+    lesson:{
+      intro:'Cada tipo de rama tiene su ciclo: <strong>nace → se trabaja → se fusiona → se elimina</strong>.',
+      bullets:[
+        '<code>feature/*</code> nace de <code>develop</code> y vuelve a <code>develop</code>.',
+        '<code>release/*</code> nace de <code>develop</code> y se fusiona en <code>main</code> (con tag) y en <code>develop</code>.',
+        '<code>hotfix/*</code> nace de <code>main</code> y se fusiona en <code>main</code> (con tag) y en <code>develop</code>.'
+      ],
+      pre:'# Con la extensión git-flow\ngit flow init\ngit flow feature start login\ngit flow feature finish login\ngit flow release start 1.0.0\ngit flow release finish 1.0.0\ngit flow hotfix start 1.0.1\ngit flow hotfix finish 1.0.1\n\n# Lo mismo con Git "a mano"\ngit checkout -b feature/login develop\ngit checkout develop\ngit merge --no-ff feature/login\ngit branch -d feature/login'
+    },
+    questions:[
+      { t:'order', q:'Ordena el ciclo de una <strong>feature</strong> (de arriba hacia abajo):',
+        items:['Crear <code>feature/login</code> a partir de <code>develop</code>',
+               'Hacer commits en <code>feature/login</code>',
+               'Fusionar <code>feature/login</code> en <code>develop</code>',
+               'Eliminar la rama <code>feature/login</code>'],
+        e:'La feature nace de develop, se trabaja con commits, se fusiona de vuelta en develop y se borra porque ya cumplió su función.' },
+      { t:'choice', q:'¿Qué comando de la extensión git-flow inicia una feature llamada "login"?',
+        o:['<code>git flow feature start login</code>','<code>git flow start feature login</code>','<code>git feature flow login</code>','<code>git branch flow login</code>'],
+        e:'El formato es <code>git flow &lt;tipo&gt; &lt;acción&gt; &lt;nombre&gt;</code>: tipo (feature), acción (start) y nombre (login).' },
+      { t:'choice', q:'Hay un error crítico en producción. ¿Desde qué rama creas la rama <code>hotfix</code>?',
+        o:['<code>main</code>','<code>develop</code>','<code>feature/login</code>','Desde cualquiera, da igual'],
+        e:'El hotfix debe partir de lo que está en producción (<code>main</code>) para corregir justo esa versión, sin arrastrar features a medias de develop.' },
+      { t:'order', q:'Ordena el ciclo de una <strong>release</strong>:',
+        items:['Crear <code>release/1.0.0</code> a partir de <code>develop</code>',
+               'Corregir solo bugs y ajustes finales dentro de la release',
+               'Fusionar la release en <code>main</code> y crear el tag <code>v1.0.0</code>',
+               'Fusionar la release de vuelta en <code>develop</code>'],
+        e:'La release se congela de nuevas funcionalidades, se estabiliza, se publica en main con su tag y se devuelve a develop para no perder los arreglos.' },
+      { t:'choice', q:'¿Por qué un hotfix se fusiona en <code>main</code> Y también en <code>develop</code>?',
+        o:['Para que el arreglo llegue a producción y no se pierda en las próximas versiones',
+           'Porque Git obliga a fusionar siempre en dos ramas',
+           'Para duplicar el historial y tener respaldo',
+           'No se fusiona en develop; solo en main'],
+        e:'Si solo lo fusionas en main, la siguiente release (que sale de develop) volvería a traer el error.' }
+    ]
+  },
+  {
+    icon:'⏱️', title:'¿Cuándo usar?', subtitle:'Decidir bien el flujo',
+    lesson:{
+      intro:'Gitflow no es para todo. Elegirlo bien es parte de saber usarlo.',
+      cols:{
+        yes:{ h:'✅ Úsalo cuando…', li:[
+          'Publicas versiones planificadas (1.0, 1.1, 2.0…).',
+          'Necesitas una fase de QA/estabilización antes de lanzar.',
+          'Hay varios desarrolladores y trabajo en paralelo.',
+          'Debes poder corregir producción sin frenar el desarrollo.' ]},
+        no:{ h:'⚠️ Mejor otro flujo si…', li:[
+          'Despliegas continuamente, varias veces al día.',
+          'Eres un equipo muy pequeño o trabajas solo.',
+          'Es una web o servicio con una sola versión en producción.',
+          'Alternativas: GitHub Flow o trunk-based development.' ]}
+      },
+      bullets:[
+        'Dato: el propio autor reconoció en una nota de 2020 que para software con entrega continua conviene un flujo más simple.'
+      ]
+    },
+    questions:[
+      { t:'choice', q:'Un equipo web despliega cambios a producción varias veces al día, de forma automática. ¿Qué conviene más?',
+        o:['Un flujo más simple, como GitHub Flow o trunk-based development','Gitflow con una release por cada despliegue','Gitflow con hotfix para todo','No usar Git'],
+        e:'Con entrega continua, las ramas release y develop añaden fricción. El propio Driessen lo reconoció en una nota de 2020.' },
+      { t:'choice', q:'Tu equipo lanza versiones trimestrales y QA necesita varias semanas para validar. ¿Qué flujo eliges?',
+        o:['Gitflow','Trabajar todos directo sobre <code>main</code>','Cada quien con su repositorio aparte','Ninguno'],
+        e:'Es el caso ideal: la rama release da un espacio estable para validar mientras develop sigue avanzando.' },
+      { t:'choice', q:'¿Cuándo se crea una rama <code>release</code>?',
+        o:['Cuando <code>develop</code> ya tiene las funcionalidades planificadas y quieres estabilizar la versión',
+           'Al empezar cualquier funcionalidad nueva',
+           'Cuando hay un error urgente en producción',
+           'Nunca; se crea sola'],
+        e:'La release marca el momento de "congelar" funcionalidades y dedicarse solo a pulir y probar.' },
+      { t:'choice', q:'¿Cuándo usas <code>hotfix</code> en lugar de <code>feature</code>?',
+        o:['Cuando hay un error urgente en producción que no puede esperar a la próxima release',
+           'Cuando quieres agregar una funcionalidad grande',
+           'Cuando quieres experimentar con una idea',
+           'Cuando develop está vacía'],
+        e:'Las features esperan su turno en develop. Un hotfix es para emergencias: se corrige, se etiqueta y se publica ya.' },
+      { t:'choice', q:'Trabajas solo en un proyecto personal pequeño. ¿Qué haces?',
+        o:['Uso un flujo simple (main + ramas cortas); Gitflow sería demasiado ceremonial',
+           'Gitflow completo, con release y hotfix por obligación',
+           'Borro el historial cada semana',
+           'Creo 10 ramas develop'],
+        e:'Gitflow aporta orden a equipos y releases. En proyectos pequeños suele ser más trabajo que beneficio.' }
+    ]
+  }
+];
+
+/* ============================================================
+   ESTADO Y PROGRESO
+   ============================================================ */
+const STORAGE_KEY = 'gitflow-quest-v1';
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && Array.isArray(p.stars) && p.stars.length === LEVELS.length) return p;
+    }
+  }catch(e){}
+  return { stars: LEVELS.map(()=>0), scores: LEVELS.map(()=>0) };
+}
+function saveProgress(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); }catch(e){}
+}
+
+const state = {
+  screen:'home', levelIdx:0, qIdx:0, hearts:3, score:0, streak:0, correct:0,
+  answered:false, cur:null, lastGain:0, progress: loadProgress()
+};
+const app = document.getElementById('app');
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function isUnlocked(i){ return i===0 || state.progress.stars[i-1] > 0; }
+function allDone(){ return state.progress.stars.every(s=>s>0); }
+function totalScore(){ return state.progress.scores.reduce((a,b)=>a+b,0); }
+function starsHTML(n){
+  let s = '<div class="stars" aria-label="'+n+' de 3 estrellas">';
+  for(let i=1;i<=3;i++) s += i<=n ? '★' : '<span class="off">★</span>';
+  return s + '</div>';
+}
+function heartsHTML(n){ return '❤️'.repeat(Math.max(n,0)) + '🖤'.repeat(Math.max(3-n,0)); }
+function letter(i){ return String.fromCharCode(65+i); }
+
+/* ============================================================
+   DIAGRAMA DE RAMAS (SVG)
+   ============================================================ */
+const DIAGRAM = `
+<svg viewBox="0 0 660 252" role="img" aria-label="Diagrama de ramas de Gitflow: main, develop, feature, release y hotfix">
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 40 H640" stroke="#f87171"/>
+    <path d="M20 180 H640" stroke="#60a5fa"/>
+    <path d="M110 180 L130 220 H220 L240 180" stroke="#34d399"/>
+    <path d="M280 180 L300 115 H350 L370 40" stroke="#fbbf24"/>
+    <path d="M350 115 L375 180" stroke="#fbbf24"/>
+    <path d="M450 40 L468 78 H510 L528 40" stroke="#c084fc"/>
+    <path d="M510 78 L535 180" stroke="#c084fc"/>
+  </g>
+  <g stroke-width="3" fill="#0b1020">
+    <circle cx="60" cy="40" r="6" stroke="#f87171"/>
+    <circle cx="370" cy="40" r="7" stroke="#f87171" fill="#f87171"/>
+    <circle cx="528" cy="40" r="7" stroke="#f87171" fill="#f87171"/>
+    <circle cx="60" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="110" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="240" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="280" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="375" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="535" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="590" cy="180" r="6" stroke="#60a5fa"/>
+    <circle cx="150" cy="220" r="6" stroke="#34d399"/>
+    <circle cx="200" cy="220" r="6" stroke="#34d399"/>
+    <circle cx="325" cy="115" r="6" stroke="#fbbf24"/>
+    <circle cx="489" cy="78" r="6" stroke="#c084fc"/>
+  </g>
+  <g font-family="system-ui,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#cbd5ff">
+    <text x="22" y="28" fill="#f87171">main</text>
+    <text x="22" y="168" fill="#60a5fa">develop</text>
+    <text x="175" y="244" text-anchor="middle" fill="#34d399">feature/*</text>
+    <text x="325" y="102" text-anchor="middle" fill="#fbbf24">release/*</text>
+    <text x="489" y="67" text-anchor="middle" fill="#c084fc">hotfix/*</text>
+    <text x="370" y="26" text-anchor="middle">v1.0</text>
+    <text x="528" y="26" text-anchor="middle">v1.0.1</text>
+  </g>
+</svg>`;
+
+/* ============================================================
+   PANTALLAS
+   ============================================================ */
+function renderHome(){
+  const p = state.progress;
+  const started = p.stars.some(s=>s>0);
+  let cards = '';
+  LEVELS.forEach((L,i)=>{
+    const open = isUnlocked(i);
+    cards += `
+      <button class="level ${open?'':'locked'}" data-action="open-level" data-i="${i}" ${open?'':'disabled'} aria-label="Nivel ${i+1}: ${L.title}">
+        <div class="ic">${open ? L.icon : '🔒'}</div>
+        <div class="nm">Nivel ${i+1}: ${L.title}</div>
+        <div class="sb">${L.subtitle}</div>
+        ${starsHTML(p.stars[i])}
+      </button>`;
+  });
+  app.innerHTML = `
+    <div class="hero">
+      <span class="tag">🎮 Juego de aprendizaje</span>
+      <h1>Gitflow Quest</h1>
+      <p class="muted">Domina Gitflow respondiendo 4 preguntas clave: ¿qué es?, ¿dónde se usa?, ¿cómo se usa? y ¿cuándo usar?</p>
+    </div>
+    <div class="card">
+      ${DIAGRAM}
+      <div class="legend">
+        <span><i class="dot" style="background:var(--main)"></i>main</span>
+        <span><i class="dot" style="background:var(--dev)"></i>develop</span>
+        <span><i class="dot" style="background:var(--feat)"></i>feature</span>
+        <span><i class="dot" style="background:var(--rel)"></i>release</span>
+        <span><i class="dot" style="background:var(--hot)"></i>hotfix</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🗺️ Mapa de niveles</h2>
+      <p class="muted">Cada nivel tiene una mini lección y 5 retos. Tienes 3 vidas por nivel: las estrellas dependen de cuántas te queden.</p>
+      <div class="levels">${cards}</div>
+      <div class="btn-row">
+        ${allDone()
+          ? '<button class="btn" data-action="final">🏆 Ver resultados finales</button>'
+          : `<button class="btn" data-action="continue">${started?'Continuar':'¡Empezar!'}</button>`}
+      </div>
+      <div class="center">${started?'<button class="link" data-action="reset">Reiniciar progreso</button>':''}</div>
+    </div>`;
+}
+
+function renderLesson(){
+  const L = LEVELS[state.levelIdx], ls = L.lesson;
+  let body = `<p>${ls.intro}</p>`;
+  if(ls.bullets) body += '<ul>' + ls.bullets.map(b=>`<li>${b}</li>`).join('') + '</ul>';
+  if(ls.pre) body += `<pre>${ls.pre.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>`;
+  if(ls.cols){
+    const c = ls.cols;
+    body += `<div class="cols">
+      <div class="box yes"><h3>${c.yes.h}</h3><ul>${c.yes.li.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="box no"><h3>${c.no.h}</h3><ul>${c.no.li.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div>`;
+  }
+  app.innerHTML = `
+    <div class="card lesson pop">
+      <span class="pill">Nivel ${state.levelIdx+1} de ${LEVELS.length}</span>
+      <div class="big" style="margin-top:12px">${L.icon}</div>
+      <h2>${L.title}</h2>
+      <p class="muted">Lee la mini lección y luego pon a prueba lo aprendido.</p>
+      ${body}
+      <div class="btn-row">
+        <button class="btn ghost" data-action="home">← Mapa</button>
+        <button class="btn" data-action="begin">¡Empezar el reto!</button>
+      </div>
+    </div>`;
+}
+
+function loadQuestion(){
+  const q = LEVELS[state.levelIdx].questions[state.qIdx];
+  state.answered = false;
+  if(q.t === 'choice'){
+    state.cur = { opts: shuffle(q.o.map((text,i)=>({text, correct:i===0}))), picked:-1 };
+  }else{
+    let pool = shuffle(q.items.map((text,i)=>({text, i})));
+    let guard = 0;
+    while(pool.every((x,k)=>x.i===k) && guard++ < 10) pool = shuffle(pool);
+    state.cur = { pool, seq:[], result:null };
+  }
+}
+
+function hudHTML(){
+  const L = LEVELS[state.levelIdx];
+  const done = state.qIdx + (state.answered ? 1 : 0);
+  const pct = Math.round(done / L.questions.length * 100);
+  return `
+    <div class="hud">
+      <div class="l">${L.icon} Nivel ${state.levelIdx+1}: ${L.title}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill hearts" aria-label="${state.hearts} vidas">${heartsHTML(state.hearts)}</span>
+        <span class="pill">⭐ ${state.score}</span>
+        ${state.streak>=2 ? `<span class="pill">🔥 x${state.streak}</span>` : ''}
+      </div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="muted" style="font-size:.85rem">Pregunta ${state.qIdx+1} de ${L.questions.length}</div>`;
+}
+
+function renderQuiz(){
+  const L = LEVELS[state.levelIdx], q = L.questions[state.qIdx], c = state.cur;
+  let body = '';
+
+  if(q.t === 'choice'){
+    body = '<div class="opts">' + c.opts.map((o,i)=>{
+      let cls = '';
+      if(state.answered){
+        if(o.correct) cls = 'ok';
+        else if(i === c.picked) cls = 'bad';
+      }
+      return `<button class="opt ${cls}" data-action="choose" data-i="${i}" ${state.answered?'disabled':''}>
+        <span class="k">${letter(i)}</span><span>${o.text}</span></button>`;
+    }).join('') + '</div>';
+  }else{
+    const total = q.items.length;
+    let slots = '';
+    for(let k=0;k<total;k++){
+      const it = c.seq[k];
+      let cls = '';
+      if(state.answered && it) cls = (it.i === k) ? 'ok' : 'bad';
+      slots += `<div class="slot"><span class="n">${k+1}</span>` +
+        (it ? `<button class="chip ${cls}" data-action="unpick" data-k="${k}" ${state.answered?'disabled':''}>${it.text}</button>` : '<span class="muted" style="font-size:.9rem">Toca un paso para colocarlo aquí</span>') +
+        '</div>';
+    }
+    const pool = c.pool.map((it,k)=>`<button class="chip" data-action="pick" data-k="${k}">${it.text}</button>`).join('');
+    body = `<div class="sect">Tu orden</div><div class="slots">${slots}</div>
+            ${c.pool.length ? `<div class="sect">Pasos disponibles</div><div class="pool">${pool}</div>` : ''}
+            ${state.answered ? '' : `<div class="btn-row"><button class="btn" data-action="check" ${c.pool.length?'disabled':''}>Comprobar</button></div>`}`;
+  }
+
+  let fb = '';
+  if(state.answered){
+    const good = (q.t==='choice') ? c.opts[c.picked].correct : c.result;
+    let extra = '';
+    if(q.t==='order' && !good){
+      extra = '<p><strong>Orden correcto:</strong></p><ol>' + q.items.map(x=>`<li>${x}</li>`).join('') + '</ol>';
+    }
+    fb = `
+      <div class="fb ${good?'ok':'bad'} pop" role="status" aria-live="polite">
+        <strong>${good ? '✅ ¡Correcto! +'+state.lastGain+' puntos' : '❌ Casi. Pierdes una vida'}</strong>
+        <p>${q.e}</p>${extra}
+      </div>
+      <div class="btn-row"><button class="btn" data-action="next">${nextLabel()}</button></div>`;
+  }
+
+  app.innerHTML = `
+    <div class="card">${hudHTML()}</div>
+    <div class="card ${state.answered && !isLastGood() ? 'shake' : ''}">
+      <div class="qtext">${q.q}</div>
+      ${body}
+      ${fb}
+    </div>`;
+}
+
+function isLastGood(){
+  const q = LEVELS[state.levelIdx].questions[state.qIdx], c = state.cur;
+  return q.t==='choice' ? c.opts[c.picked].correct : c.result;
+}
+function nextLabel(){
+  const L = LEVELS[state.levelIdx];
+  if(state.hearts<=0) return 'Ver resultado';
+  return state.qIdx >= L.questions.length-1 ? 'Terminar nivel' : 'Siguiente →';
+}
+
+function resolve(good){
+  state.answered = true;
+  if(good){
+    state.streak++; state.correct++;
+    state.lastGain = 100 + Math.min(state.streak-1, 4) * 10;
+    state.score += state.lastGain;
+  }else{
+    state.streak = 0; state.hearts--; state.lastGain = 0;
+  }
+  renderQuiz();
+}
+
+function renderResult(){
+  const L = LEVELS[state.levelIdx];
+  const win = state.hearts > 0;
+  const last = state.levelIdx === LEVELS.length-1;
+  if(win){
+    app.innerHTML = `
+      <div class="card center pop">
+        <div class="big">🎉</div>
+        <h2>¡Nivel superado!</h2>
+        <p class="muted">${L.title}</p>
+        ${starsHTML(state.hearts).replace('class="stars"','class="stars" style="font-size:2.2rem;margin:8px 0"')}
+        <div class="score-big">${state.score} pts</div>
+        <p class="muted">${state.correct} de ${L.questions.length} respuestas correctas</p>
+        <div class="btn-row">
+          <button class="btn ghost" data-action="retry">Repetir nivel</button>
+          ${last || allDone()
+            ? '<button class="btn" data-action="final">🏆 Ver resultados finales</button>'
+            : '<button class="btn" data-action="next-level">Siguiente nivel →</button>'}
+        </div>
+      </div>`;
+  }else{
+    app.innerHTML = `
+      <div class="card center pop">
+        <div class="big">💥</div>
+        <h2>Te quedaste sin vidas</h2>
+        <p class="muted">No pasa nada: repasa la lección e inténtalo otra vez.</p>
+        <div class="btn-row">
+          <button class="btn ghost" data-action="lesson">Releer lección</button>
+          <button class="btn" data-action="begin">Reintentar</button>
+        </div>
+      </div>`;
+  }
+}
+
+function renderFinal(){
+  const total = totalScore();
+  const stars = state.progress.stars.reduce((a,b)=>a+b,0);
+  let rank = ['🌱','Aprendiz de ramas'];
+  if(total >= 2000) rank = ['🏆','Maestro Gitflow'];
+  else if(total >= 1500) rank = ['🚀','Release Manager'];
+  else if(total >= 1000) rank = ['💻','Developer con flow'];
+  const rows = LEVELS.map((L,i)=>`
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <span>${L.icon} ${L.title}</span>
+      <span>${starsHTML(state.progress.stars[i]).replace('class="stars"','class="stars" style="margin:0"')}</span>
+      <strong>${state.progress.scores[i]} pts</strong>
+    </div>`).join('');
+  app.innerHTML = `
+    <div class="card center pop">
+      <div class="big">${rank[0]}</div>
+      <h2>${rank[1]}</h2>
+      <div class="score-big">${total} pts</div>
+      <p class="muted">${stars} de ${LEVELS.length*3} estrellas</p>
+      <div style="display:grid;gap:8px;margin:16px 0;text-align:left">${rows}</div>
+      <div class="box" style="text-align:left">
+        <h3>📌 Resumen rápido</h3>
+        <ul>
+          <li><strong>¿Qué es?</strong> Un modelo de ramas para Git con roles claros.</li>
+          <li><strong>¿Dónde?</strong> Software con versiones planificadas y equipos con QA.</li>
+          <li><strong>¿Cómo?</strong> feature → develop · release → main + develop · hotfix → main + develop.</li>
+          <li><strong>¿Cuándo?</strong> Releases planificadas; evítalo en entrega continua o proyectos mínimos.</li>
+        </ul>
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost" data-action="home">Volver al mapa</button>
+        <button class="btn" data-action="reset">Jugar de nuevo</button>
+      </div>
+    </div>`;
+}
+
+function render(){
+  switch(state.screen){
+    case 'home': return renderHome();
+    case 'lesson': return renderLesson();
+    case 'quiz': return renderQuiz();
+    case 'result': return renderResult();
+    case 'final': return renderFinal();
+  }
+}
+function go(screen){ state.screen = screen; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ============================================================
+   ACCIONES (delegación de eventos)
+   ============================================================ */
+function beginLevel(){
+  state.qIdx = 0; state.hearts = 3; state.score = 0; state.streak = 0; state.correct = 0;
+  loadQuestion();
+  go('quiz');
+}
+function finishLevel(){
+  if(state.hearts > 0){
+    const i = state.levelIdx, p = state.progress;
+    p.stars[i] = Math.max(p.stars[i], state.hearts);
+    p.scores[i] = Math.max(p.scores[i], state.score);
+    saveProgress();
+  }
+  go('result');
+}
+
+app.addEventListener('click', e=>{
+  const el = e.target.closest('[data-action]');
+  if(!el || el.disabled) return;
+  const a = el.dataset.action;
+  const L = LEVELS[state.levelIdx];
+
+  switch(a){
+    case 'continue': {
+      let idx = state.progress.stars.findIndex(s=>s===0);
+      if(idx < 0) idx = 0;
+      state.levelIdx = idx; go('lesson'); break;
+    }
+    case 'open-level':
+      if(isUnlocked(+el.dataset.i)){ state.levelIdx = +el.dataset.i; go('lesson'); }
+      break;
+    case 'home': go('home'); break;
+    case 'lesson': go('lesson'); break;
+    case 'begin': beginLevel(); break;
+    case 'retry': beginLevel(); break;
+    case 'choose': {
+      if(state.answered) break;
+      const i = +el.dataset.i;
+      state.cur.picked = i;
+      resolve(state.cur.opts[i].correct);
+      break;
+    }
+    case 'pick': {
+      if(state.answered) break;
+      const c = state.cur, k = +el.dataset.k;
+      c.seq.push(c.pool.splice(k,1)[0]);
+      renderQuiz(); break;
+    }
+    case 'unpick': {
+      if(state.answered) break;
+      const c = state.cur, k = +el.dataset.k;
+      c.pool.push(c.seq.splice(k,1)[0]);
+      renderQuiz(); break;
+    }
+    case 'check': {
+      const c = state.cur;
+      c.result = c.seq.every((it,k)=>it.i===k);
+      resolve(c.result);
+      break;
+    }
+    case 'next':
+      state.qIdx++;
+      if(state.hearts <= 0 || state.qIdx >= L.questions.length){
+        state.qIdx = Math.min(state.qIdx, L.questions.length-1);
+        finishLevel();
+      }else{
+        loadQuestion(); renderQuiz();
+        window.scrollTo({top:0, behavior:'smooth'});
+      }
+      break;
+    case 'next-level':
+      state.levelIdx = Math.min(state.levelIdx+1, LEVELS.length-1);
+      go('lesson'); break;
+    case 'final': go('final'); break;
+    case 'reset':
+      if(confirm('¿Seguro que quieres borrar tu progreso?')){
+        state.progress = { stars: LEVELS.map(()=>0), scores: LEVELS.map(()=>0) };
+        saveProgress(); go('home');
+      }
+      break;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
