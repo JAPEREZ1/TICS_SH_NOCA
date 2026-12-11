@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprende GitHub jugando</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:auto;padding:16px;background:#f6f8fa;color:#1f2328}
+.card{background:#fff;border:1px solid #d1d9e0;border-radius:12px;padding:14px;margin:10px 0}
+button{font:inherit;cursor:pointer;padding:9px 14px;border:1px solid #d1d9e0;border-radius:8px;background:#fff;margin:4px 4px 4px 0}
+.go{background:#1f883d;color:#fff;border:0;font-weight:600}
+.ok{color:#1f883d;font-weight:600}.bad{color:#cf222e;font-weight:600}
+code{background:#eaeef2;padding:2px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<h1>🐙 Aprende GitHub jugando</h1>
+
+<h2>Analogías</h2>
+<div class="card">📁 <b>Repositorio</b> = la carpeta (cuaderno) de tu proyecto.</div>
+<div class="card">🖨️ <b>Fork</b> = fotocopia del proyecto de otro en tu cuenta.</div>
+<div class="card">⬇️ <b>Clone</b> = bajar tu copia a tu computadora.</div>
+<div class="card">📸 <b>Commit</b> = guardar partida con un mensaje.</div>
+<div class="card">☁️ <b>Push</b> = subir tus cambios a la nube (GitHub).</div>
+<div class="card">🙋 <b>Pull Request</b> = pedirle al dueño que acepte tus cambios.</div>
+
+<h2>Juego: tu primera contribución</h2>
+<div class="card" id="juego"></div>
+
+<script>
+const pasos=[
+ {t:"1. Quieres tu propia copia del proyecto del profe. ¿Qué haces?",o:[["Fork",1],["Push",0],["Commit",0]]},
+ {t:"2. Quieres bajar tu copia a tu computadora.",o:[["Clone",1],["Pull Request",0],["Fork",0]]},
+ {t:"3. Agregaste tu carpeta. ¿Cómo guardas los cambios?",o:[["Commit",1],["Clone",0],["Fork",0]]},
+ {t:"4. Quieres enviar tus commits a GitHub.",o:[["Push",1],["Clone",0],["Commit",0]]},
+ {t:"5. Quieres que el profe acepte tu trabajo.",o:[["Pull Request",1],["Fork",0],["Clone",0]]}
+];
+let i=0;const j=document.getElementById("juego");
+function ver(){
+ if(i>=pasos.length){j.innerHTML='<h3>🎉 ¡Lo lograste!</h3><p>Ahora haz clic aquí para crear tu Pull Request:</p><button class="go" onclick="fin()">Create pull request</button><p id="m"></p>';return}
+ const p=pasos[i];
+ j.innerHTML="<b>"+p.t+"</b><br>"+p.o.map((x,k)=>'<button onclick="elegir('+k+')">'+x[0]+"</button>").join("")+'<p id="m"></p>';
+}
+function elegir(k){
+ const m=document.getElementById("m");
+ if(pasos[i].o[k][1]){m.innerHTML='<span class="ok">✅ Correcto</span>';setTimeout(()=>{i++;ver()},700)}
+ else m.innerHTML='<span class="bad">❌ Intenta otra vez</span>';
+}
+function fin(){j.innerHTML='<h3>✅ Pull Request creado</h3><p>Ahora esperas a que el profe lo revise y lo acepte.</p><button onclick="i=0;ver()">Jugar otra vez</button>'}
+ver();
+</script>
+</body>
+</html>
