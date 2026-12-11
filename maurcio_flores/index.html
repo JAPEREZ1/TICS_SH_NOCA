@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aprende Git Flow</title>
+<style>
+body{font-family:Arial;background:#172033;color:white;text-align:center;margin:0}
+main{max-width:700px;margin:30px auto;padding:20px}
+section,.pregunta{background:#243552;padding:20px;margin:15px 0;border-radius:12px}
+button{background:#38bdf8;border:0;padding:12px;margin:6px;border-radius:8px;
+cursor:pointer;font-weight:bold}button:hover{background:#7dd3fc}
+#resultado{font-size:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>🎮 Aprende Git Flow</h1>
+<p>Lee las tarjetas y responde las preguntas para ganar puntos.</p>
+<section>
+<h2>¿Qué es Git Flow?</h2>
+<p>Es un modelo de trabajo para organizar las ramas de un proyecto
+usando Git. Ayuda a separar el desarrollo, las versiones preparadas
+y las versiones publicadas.</p>
+</section>
+<section>
+<h2>¿Dónde se usa?</h2>
+<p>Se usa en equipos de desarrollo de software, especialmente cuando
+hay versiones planificadas, varios colaboradores y procesos de prueba
+antes de publicar.</p>
+</section>
+<section>
+<h2>¿Cómo se usa?</h2>
+<p><b>main:</b> contiene el código publicado.</p>
+<p><b>develop:</b> reúne los cambios en desarrollo.</p>
+<p><b>feature:</b> sirve para crear una nueva función.</p>
+<p><b>release:</b> prepara una versión para publicar.</p>
+<p><b>hotfix:</b> corrige rápidamente un problema en producción.</p>
+</section>
+<section>
+<h2>¿Cuándo usarlo?</h2>
+<p>Es útil en proyectos grandes o con lanzamientos programados.
+Para proyectos pequeños o con publicación continua puede ser
+demasiado complejo.</p>
+</section>
+<div class="pregunta">
+<h2 id="q"></h2><div id="opciones"></div>
+<p id="resultado"></p><button onclick="siguiente()">Siguiente</button>
+</div>
+<h2>Puntuación: <span id="puntos">0</span></h2>
+</main>
+<script>
+const preguntas=[
+["¿Qué rama contiene el código publicado?",["feature","main","develop"],1],
+["¿Qué rama se usa para una nueva función?",["feature","hotfix","release"],0],
+["¿Qué rama reúne cambios en desarrollo?",["main","develop","hotfix"],1],
+["¿Para qué sirve hotfix?",["Diseñar","Corregir un error urgente","Borrar ramas"],1],
+["¿Cuándo es útil Git Flow?",["En equipos y versiones planificadas","Solo para imágenes","Nunca"],0]
+];
+let n=0,p=0;
+function mostrar(){
+let x=preguntas[n];q.textContent=x[0];opciones.innerHTML="";
+x[1].forEach((o,i)=>{let b=document.createElement("button");
+b.textContent=o;b.onclick=()=>responder(i);opciones.appendChild(b)});
+resultado.textContent="";
+}
+function responder(i){
+let x=preguntas[n];
+if(i==x[2]){p++;resultado.textContent="✅ ¡Correcto!";}else
+resultado.textContent="❌ Incorrecto. Lee de nuevo las tarjetas.";
+puntos.textContent=p;
+}
+function siguiente(){
+n++;
+if(n==preguntas.length){
+q.textContent="🏆 Juego terminado";opciones.innerHTML="";
+resultado.textContent=`Obtuviste ${p} de ${preguntas.length} puntos.`;
+}else mostrar();
+}
+mostrar();
+</script>
+</body>
+</html>
