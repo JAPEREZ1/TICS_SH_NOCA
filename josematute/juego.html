@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GitFlow: aprende y evalúa</title>
+<meta name="claude:search" content="Guía de estudio en español sobre GitFlow: qué es, dónde y cuándo usarlo y cómo aplicarlo con comandos. Incluye un diagrama de ramas y dos juegos de evaluación: unir con líneas y pares de cartas de memoria.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f5;--surface:#fff;--ink:#17242b;--muted:#55656d;--line:#d5dcd9;
+--main:#2563c9;--dev:#1f9d6b;--feat:#c98a0b;--rel:#7c4dc4;--hot:#c93a3a;--ok:#1f9d6b;--bad:#c93a3a;
+--code:#eaefed;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a1f;--surface:#16252c;--ink:#e6eeeb;--muted:#9bb0b8;--line:#2b3f48;
+--main:#6ea1ff;--dev:#4cc896;--feat:#e9b04a;--rel:#b394f0;--hot:#ff7b7b;--ok:#4cc896;--bad:#ff7b7b;--code:#1d3039}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a1f;--surface:#16252c;--ink:#e6eeeb;--muted:#9bb0b8;--line:#2b3f48;
+--main:#6ea1ff;--dev:#4cc896;--feat:#e9b04a;--rel:#b394f0;--hot:#ff7b7b;--ok:#4cc896;--bad:#ff7b7b;--code:#1d3039}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "Source Serif 4",Georgia,serif}
+h1,h2,h3,nav,button,.tag{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+header{padding:56px 20px 28px;max-width:760px;margin:0 auto}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+header p{color:var(--muted);margin:0;max-width:60ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav div{max-width:760px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 14px}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:99px;font-size:.92rem;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--code);outline:none}
+main{max-width:760px;margin:0 auto;padding:0 20px 80px}
+section{padding-top:44px}
+h2{font-size:1.8rem;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:1.1rem;margin:22px 0 6px}
+p{margin:0 0 14px;max-width:65ch}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;font:.85rem/1.6 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 18px}
+.callout{border-left:4px solid var(--main);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.branches{display:grid;gap:10px;margin:14px 0}
+.br{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:10px 14px}
+.br b{font-family:ui-monospace,Menlo,monospace;color:var(--c)}
+.br span{display:block;color:var(--muted);font-size:.95rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.cols{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box h3{margin-top:0}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+.diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin:16px 0}
+.diagram svg{min-width:640px;width:100%;height:auto;display:block}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:14px}
+button{font-size:.95rem;cursor:pointer;color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.game{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+.game h3{margin-top:0}
+.hint{color:var(--muted);font-size:.95rem}
+#lines{position:relative;display:flex;justify-content:space-between;gap:70px;margin:16px 0}
+#lines svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.col{display:flex;flex-direction:column;gap:10px;width:calc(50% - 35px);position:relative;z-index:1}
+.node{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:.9rem;line-height:1.35;min-height:52px}
+.node.sel{border-color:var(--main);box-shadow:0 0 0 2px var(--main)}
+.node.linked{border-color:var(--ink)}
+.node.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.node.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--bg))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.res{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:620px){#grid{grid-template-columns:repeat(3,1fr)}}
+.card{aspect-ratio:1/1.05;border:2px solid var(--line);border-radius:10px;background:var(--ink);color:var(--bg);font-size:1.6rem;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center}
+.card.up{background:var(--bg);color:var(--ink);font-size:.78rem;line-height:1.25;border-color:var(--main)}
+.card.done{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border-color:var(--ok);color:var(--ink);font-size:.78rem;line-height:1.25}
+.card code{background:none;padding:0;font-size:.95em;word-break:break-word}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>GitFlow, paso a paso</h1>
+<p>Lee las cuatro secciones, repasa el diagrama y valida lo aprendido con dos juegos al final.</p>
+</header>
+<nav><div><a href="#que">Qué es</a><a href="#donde">Dónde usarlo</a><a href="#cuando">Cuándo usarlo</a><a href="#como">Cómo usarlo</a><a href="#juegos">Evaluación</a></div></nav>
+<main>
+
+<section id="que">
+<h2>Qué es GitFlow</h2>
+<p>GitFlow es una estrategia de ramas para Git. Define qué ramas existen, para qué sirve cada una y cómo se mezclan entre sí. No es una herramienta nueva: es un acuerdo de equipo sobre cómo ordenar el trabajo. Lo propuso Vincent Driessen en 2010.</p>
+<p>La idea central: el código que está en producción vive aislado del código que aún se está desarrollando.</p>
+<h3>Las ramas</h3>
+<div class="branches">
+<div class="br" style="--c:var(--main)"><b>main</b><span>Código en producción. Cada commit aquí es una versión publicada y lleva un tag (v1.0.0, v1.1.0…).</span></div>
+<div class="br" style="--c:var(--dev)"><b>develop</b><span>Rama de integración. Reúne todo lo que saldrá en la próxima versión.</span></div>
+<div class="br" style="--c:var(--feat)"><b>feature/*</b><span>Una funcionalidad nueva. Nace de develop y vuelve a develop.</span></div>
+<div class="br" style="--c:var(--rel)"><b>release/*</b><span>Preparación de una versión: pruebas finales y ajustes menores. Nace de develop y se mezcla en main y develop.</span></div>
+<div class="br" style="--c:var(--hot)"><b>hotfix/*</b><span>Arreglo urgente de un error en producción. Nace de main y se mezcla en main y develop.</span></div>
+</div>
+<p>Solo <code>main</code> y <code>develop</code> son permanentes. Las demás son temporales: se crean, se usan y se borran.</p>
+
+<div class="diagram" role="img" aria-label="Diagrama de GitFlow con las ramas main, hotfix, release, develop y feature">
+<svg viewBox="0 0 720 290" font-family="Segoe UI,system-ui,sans-serif" font-size="13">
+<g stroke-width="3" fill="none" stroke-linecap="round">
+<line x1="70" y1="30" x2="700" y2="30" stroke="var(--main)"/>
+<line x1="70" y1="150" x2="700" y2="150" stroke="var(--dev)"/>
+<path d="M130 150 C150 150 150 220 170 220 L270 220 C290 220 290 150 310 150" stroke="var(--feat)"/>
+<path d="M360 150 C380 150 380 100 400 100 L500 100 C520 100 520 30 540 30" stroke="var(--rel)"/>
+<path d="M520 100 C540 100 540 150 560 150" stroke="var(--rel)" stroke-dasharray="5 5"/>
+<path d="M600 30 C620 30 620 70 640 70 L660 70 C680 70 680 150 690 150" stroke="var(--hot)" stroke-width="3"/>
+<path d="M660 70 C670 70 670 30 680 30" stroke="var(--hot)"/>
+</g>
+<g fill="var(--ink)">
+<text x="4" y="35" font-weight="700" fill="var(--main)">main</text>
+<text x="4" y="155" font-weight="700" fill="var(--dev)">develop</text>
+<text x="180" y="244" fill="var(--feat)" font-weight="700">feature/login</text>
+<text x="415" y="90" fill="var(--rel)" font-weight="700">release/1.1.0</text>
+<text x="600" y="62" fill="var(--hot)" font-weight="700">hotfix</text>
+<text x="548" y="22" fill="var(--muted)">v1.1.0</text>
+<text x="78" y="22" fill="var(--muted)">v1.0.0</text>
+<text x="640" y="22" fill="var(--muted)">v1.1.1</text>
+</g>
+<g fill="var(--bg)" stroke-width="3">
+<circle cx="80" cy="30" r="6" stroke="var(--main)"/><circle cx="540" cy="30" r="6" stroke="var(--main)"/><circle cx="680" cy="30" r="6" stroke="var(--main)"/>
+<circle cx="80" cy="150" r="6" stroke="var(--dev)"/><circle cx="130" cy="150" r="6" stroke="var(--dev)"/><circle cx="310" cy="150" r="6" stroke="var(--dev)"/><circle cx="360" cy="150" r="6" stroke="var(--dev)"/><circle cx="560" cy="150" r="6" stroke="var(--dev)"/><circle cx="690" cy="150" r="6" stroke="var(--dev)"/>
+<circle cx="200" cy="220" r="6" stroke="var(--feat)"/><circle cx="260" cy="220" r="6" stroke="var(--feat)"/>
+<circle cx="420" cy="100" r="6" stroke="var(--rel)"/><circle cx="500" cy="100" r="6" stroke="var(--rel)"/>
+</g>
+</svg>
+</div>
+<p class="hint">Lee el diagrama de izquierda a derecha: el tiempo avanza. Las líneas que bajan o suben son ramas que nacen o se mezclan.</p>
+</section>
+
+<section id="donde">
+<h2>Dónde usarlo</h2>
+<p>GitFlow funciona con cualquier repositorio Git (GitHub, GitLab, Bitbucket, servidor propio). Encaja mejor en estos entornos:</p>
+<ul>
+<li><b>Software con versiones numeradas:</b> aplicaciones de escritorio, móviles, librerías, APIs públicas.</li>
+<li><b>Equipos medianos o grandes</b> que trabajan en paralelo y necesitan reglas claras.</li>
+<li><b>Productos que mantienen varias versiones</b> a la vez (por ejemplo, la 1.x y la 2.x).</li>
+<li><b>Proyectos con fase de pruebas formal</b> (QA) antes de publicar.</li>
+</ul>
+<div class="callout"><b>Herramientas:</b> puedes usar los comandos normales de Git o la extensión <code>git-flow</code>, que automatiza cada paso con comandos como <code>git flow feature start</code>.</div>
+</section>
+
+<section id="cuando">
+<h2>Cuándo usarlo</h2>
+<div class="cols">
+<div class="box"><h3>Úsalo si…</h3><ul>
+<li>Publicas versiones planificadas (mensuales, trimestrales).</li>
+<li>Necesitas probar una versión antes de lanzarla.</li>
+<li>Varias personas desarrollan funciones a la vez.</li>
+<li>Debes poder corregir producción sin tocar lo que está en desarrollo.</li>
+</ul></div>
+<div class="box"><h3>Evítalo si…</h3><ul>
+<li>Despliegas varias veces al día (CI/CD continuo).</li>
+<li>Tu equipo es muy pequeño o trabajas solo.</li>
+<li>Es una web con una sola versión viva.</li>
+<li>Prefieres ramas muy cortas: mira GitHub Flow o trunk-based.</li>
+</ul></div>
+</div>
+<h3>Cuándo usar cada rama</h3>
+<ul>
+<li>¿Vas a construir algo nuevo? → <code>feature/*</code></li>
+<li>¿Ya hay suficientes funciones para publicar? → <code>release/*</code></li>
+<li>¿Hay un error grave en producción? → <code>hotfix/*</code></li>
+</ul>
+</section>
+
+<section id="como">
+<h2>Cómo usarlo</h2>
+<p>Estos son los cuatro flujos. Los comandos usan Git estándar.</p>
+<h3>Preparación (una vez)</h3>
+<pre>git checkout -b develop main
+git push -u origin develop</pre>
+
+<h3>1. Crear una feature</h3>
+<pre>git checkout -b feature/login develop
+# ...trabajas y haces commits...
+git checkout develop
+git merge --no-ff feature/login
+git branch -d feature/login</pre>
+<p><code>--no-ff</code> crea un commit de unión y conserva en el historial que existió una rama.</p>
+
+<h3>2. Preparar una release</h3>
+<pre>git checkout -b release/1.2.0 develop
+# solo correcciones menores y pruebas
+git checkout main
+git merge --no-ff release/1.2.0
+git tag -a v1.2.0 -m "Versión 1.2.0"
+git checkout develop
+git merge --no-ff release/1.2.0
+git branch -d release/1.2.0</pre>
+
+<h3>3. Arreglar producción con un hotfix</h3>
+<pre>git checkout -b hotfix/1.2.1 main
+# arreglas el error
+git checkout main
+git merge --no-ff hotfix/1.2.1
+git tag -a v1.2.1 -m "Hotfix 1.2.1"
+git checkout develop
+git merge --no-ff hotfix/1.2.1
+git branch -d hotfix/1.2.1</pre>
+
+<h3>Reglas para recordar</h3>
+<ol class="steps">
+<li>Nunca trabajes directamente sobre <code>main</code>.</li>
+<li>Las features salen de <code>develop</code> y vuelven a <code>develop</code>.</li>
+<li>Las release y los hotfix terminan en <code>main</code> <b>y</b> en <code>develop</code>.</li>
+<li>Cada publicación en <code>main</code> lleva un tag con la versión.</li>
+<li>Borra las ramas temporales cuando termines.</li>
+</ol>
+<div class="callout"><b>Error común:</b> olvidar mezclar el hotfix en <code>develop</code>. El error reaparece en la siguiente versión.</div>
+</section>
+
+<section id="juegos">
+<h2>Evaluación</h2>
+<p>Dos juegos para comprobar lo aprendido. Si algo falla, vuelve a la sección correspondiente y repite.</p>
+
+<div class="game">
+<h3>Juego 1: une con líneas</h3>
+<p class="hint">Toca un elemento de la izquierda y luego su pareja a la derecha. Para cambiar una unión, vuelve a tocar. Cuando termines, pulsa Comprobar.</p>
+<div id="lines"><svg id="svg"></svg><div class="col" id="L"></div><div class="col" id="R"></div></div>
+<div class="row"><button class="btn" id="check">Comprobar</button><button class="btn ghost" id="reset1">Reiniciar</button><span class="res" id="res1" aria-live="polite"></span></div>
+</div>
+
+<div class="game">
+<h3>Juego 2: pares de cartas</h3>
+<p class="hint">Voltea dos cartas. Encuentra cada comando y su significado.</p>
+<div class="row"><span class="res" id="stat2">Intentos: 0 · Pares: 0/6</span><button class="btn ghost" id="reset2">Reiniciar</button></div>
+<div id="grid"></div>
+<p class="res" id="res2" aria-live="polite"></p>
+</div>
+</section>
+</main>
+
+<script>
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+
+/* Juego 1 */
+var P1=[["main","Código en producción; cada commit es una versión"],["develop","Rama de integración de la próxima versión"],["feature/*","Una funcionalidad nueva; nace de develop"],["release/*","Prepara y estabiliza una versión antes de publicarla"],["hotfix/*","Arreglo urgente; nace de main"],["tag","Marca la versión publicada en main"]];
+var links={},selL=null,checked=false;
+var Lc=document.getElementById("L"),Rc=document.getElementById("R"),svg=document.getElementById("svg"),box=document.getElementById("lines");
+var order;
+function build1(){
+ links={};selL=null;checked=false;document.getElementById("res1").textContent="";
+ order=shuffle(P1.map(function(_,i){return i}));
+ Lc.innerHTML="";Rc.innerHTML="";
+ P1.forEach(function(p,i){var b=document.createElement("button");b.className="node";b.dataset.i=i;b.textContent=p[0];b.onclick=function(){if(checked)return;selL=i;draw()};Lc.appendChild(b)});
+ order.forEach(function(i){var b=document.createElement("button");b.className="node";b.dataset.i=i;b.textContent=P1[i][1];b.onclick=function(){if(checked||selL===null)return;
+  for(var k in links){if(links[k]===i)delete links[k]}
+  links[selL]=i;selL=null;draw()};Rc.appendChild(b)});
+ draw();
+}
+function draw(){
+ var bx=box.getBoundingClientRect(),h="";
+ var Ls=Lc.children,Rs=Rc.children,rIdx={};
+ for(var k=0;k<Rs.length;k++)rIdx[Rs[k].dataset.i]=Rs[k];
+ for(var a=0;a<Ls.length;a++){var n=Ls[a];n.className="node"+(selL===a?" sel":"")+(links[a]!==undefined?" linked":"")}
+ for(var b=0;b<Rs.length;b++){var used=false;for(var q in links){if(links[q]==Rs[b].dataset.i)used=true}Rs[b].className="node"+(used?" linked":"")}
+ for(var l in links){
+  var A=Ls[l].getBoundingClientRect(),B=rIdx[links[l]].getBoundingClientRect();
+  var x1=A.right-bx.left,y1=A.top+A.height/2-bx.top,x2=B.left-bx.left,y2=B.top+B.height/2-bx.top;
+  var good=checked&&Number(l)===links[l];
+  var col=!checked?"var(--ink)":(good?"var(--ok)":"var(--bad)");
+  h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="3" stroke-linecap="round"/>';
+  if(checked){Ls[l].classList.add(good?"ok":"bad");rIdx[links[l]].classList.add(good?"ok":"bad")}
+ }
+ svg.innerHTML=h;
+}
+document.getElementById("check").onclick=function(){
+ var n=Object.keys(links).length;
+ if(n<P1.length){document.getElementById("res1").textContent="Une las "+P1.length+" parejas antes de comprobar ("+n+"/"+P1.length+").";return}
+ checked=true;var s=0;for(var k in links){if(Number(k)===links[k])s++}
+ draw();document.getElementById("res1").textContent=s+" de "+P1.length+" correctas"+(s===P1.length?" ¡Perfecto!":". Repasa y reinicia.");
+};
+document.getElementById("reset1").onclick=build1;
+window.addEventListener("resize",draw);
+
+/* Juego 2 */
+var P2=[["git checkout -b feature/login develop","Crear una feature desde develop"],["git merge --no-ff feature/login","Integrar la feature conservando el historial"],["git checkout -b release/1.2.0 develop","Abrir una release"],["git tag -a v1.2.0","Marcar la versión publicada"],["git checkout -b hotfix/1.2.1 main","Arreglar producción con urgencia"],["git branch -d feature/login","Borrar la rama ya integrada"]];
+var grid=document.getElementById("grid"),first=null,lock=false,tries=0,found=0;
+function build2(){
+ grid.innerHTML="";first=null;lock=false;tries=0;found=0;upd();document.getElementById("res2").textContent="";
+ var cards=[];P2.forEach(function(p,i){cards.push({id:i,t:p[0],c:true});cards.push({id:i,t:p[1],c:false})});
+ shuffle(cards).forEach(function(c){
+  var b=document.createElement("button");b.className="card";b.textContent="?";b.setAttribute("aria-label","Carta oculta");
+  b.onclick=function(){flip(b,c)};grid.appendChild(b)});
+}
+function show(b,c){b.className="card up";b.innerHTML=c.c?"<code></code>":"<span></span>";b.firstChild.textContent=c.t}
+function flip(b,c){
+ if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
+ show(b,c);
+ if(!first){first={b:b,c:c};return}
+ tries++;
+ if(first.c.id===c.id&&first.c.c!==c.c){
+  first.b.className="card done";b.className="card done";show(first.b,first.c);show(b,c);first.b.className="card done";b.className="card done";
+  found++;first=null;upd();
+  if(found===P2.length)document.getElementById("res2").textContent="¡Completado en "+tries+" intentos!"+(tries<=8?" Excelente dominio.":" Repasa la sección Cómo usarlo y prueba de nuevo.");
+ }else{
+  lock=true;var f=first;first=null;upd();
+  setTimeout(function(){[f.b,b].forEach(function(x){x.className="card";x.textContent="?"});lock=false},950);
+ }
+}
+function upd(){document.getElementById("stat2").textContent="Intentos: "+tries+" · Pares: "+found+"/"+P2.length}
+document.getElementById("reset2").onclick=build2;
+build1();build2();
+</script>
+</body>
+</html>
